@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supervised Learning — Klasifikasi dan Prediksi</title>
+<meta name="claude:search" content="Belajar dengan kunci jawaban: klasifikasi vs prediksi, KNN, regresi logistik, SVM, confusion matrix, akurasi, presisi, recall, dan validasi. Bagian dari situs rangkuman belajar UAS berbahasa Indonesia dengan penjelasan sederhana, analogi, contoh angka langkah demi langkah, dan latihan soal. Tampil sebagai artikel dengan daftar isi samping, kotak penjelasan berwarna, tabel, dan diagram.">
+<meta name="description" content="Belajar dengan kunci jawaban: klasifikasi vs prediksi, KNN, regresi logistik, SVM, confusion matrix, akurasi, presisi, recall, dan validasi.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d4ed8'/><path d='M27 70L50 29L73 63Z' stroke='white' stroke-width='7' fill='none' stroke-linejoin='round'/><circle cx='27' cy='70' r='9' fill='white'/><circle cx='50' cy='29' r='9' fill='white'/><circle cx='73' cy='63' r='9' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body class="c-ad">
+<a class="skip" href="#content">Lompat ke konten</a>
+<div class="readbar" id="readbar"></div>
+
+<header class="topbar">
+  <div class="topbar__in">
+    <a class="brand" href="index.html">
+      <span class="brand__mark">UAS</span>
+      <span>Rangkuman UAS <span class="brand__sub">· Riset Operasi &amp; Analitika Data</span></span>
+    </a>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <a href="index.html">Beranda</a>
+      <a href="transportasi.html">Transportasi</a>
+      <a href="heuristik.html">Heuristik</a>
+      <a href="metaheuristik.html">Metaheuristik</a>
+      <a href="klasifikasi.html" aria-current="page">Klasifikasi</a>
+      <a href="pohon.html">Pohon</a>
+      <a href="ann.html">ANN</a>
+      <a href="klaster.html">Klaster</a>
+      <a href="python.html">Python</a>
+      <a href="latihan.html">Latihan</a>
+      <a href="rumus.html">Ringkasan</a>
+      <button class="iconbtn" id="themeToggle" type="button" aria-label="Ganti tema"></button>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+  <details class="toc__wrap" open>
+    <summary>Daftar isi halaman</summary>
+    <aside class="toc">
+      <div class="toc__title">Di halaman ini</div>
+      <nav id="toc" aria-label="Daftar isi"></nav>
+    </aside>
+  </details>
+
+  <main class="content" id="content">
+    <div class="phero">
+      <div class="phero__eyebrow">Analitika Data · Minggu 10 · TI4141</div>
+      <h1>Klasifikasi &amp; prediksi: mengajari komputer menebak kelas</h1>
+      <p class="phero__lead">
+        Bank ingin tahu: pemohon kredit ini akan <strong>lancar</strong> atau <strong>macet</strong>? Kampus ingin tahu:
+        pelamar ini akan <strong>diterima</strong> atau tidak? Klasifikasi adalah cara membuat komputer
+        <em>belajar dari contoh lama yang sudah diketahui jawabannya</em>, lalu menebak jawaban untuk kasus baru.
+      </p>
+      <div class="phero__meta">
+        <span class="chip"><strong>Supervised</strong> learning</span>
+        <span class="chip">KNN · Pohon · Logit · SVM</span>
+        <span class="chip">Confusion matrix &amp; akurasi</span>
+        <span class="chip">Contoh angka dicek ulang</span>
+      </div>
+    </div>
+
+    <h2 id="apa">Apa itu klasifikasi?</h2>
+
+    <div class="q4">
+      <div><div class="q4__k" data-i="1">Apa itu?</div>
+        <p>Memeriksa ciri-ciri (atribut) sebuah objek baru, lalu memasukkannya ke salah satu <strong>kelas yang sudah
+        ditentukan</strong>. Hasilnya <strong>diskret</strong>: default/tidak, kucing/anjing/ikan, risiko rendah/sedang/tinggi.</p></div>
+      <div><div class="q4__k" data-i="2">Untuk apa?</div>
+        <p>Menilai risiko pemohon kredit, mendeteksi transaksi kartu kredit palsu, menebak tumor jinak/ganas,
+        mengelompokkan berita (keuangan, cuaca, olahraga), memprediksi pelanggan yang akan gagal bayar 6 bulan lagi.</p></div>
+      <div><div class="q4__k" data-i="3">Kenapa perlu?</div>
+        <p>Keputusan harus cepat, konsisten, dan berskala besar. Manusia tak sanggup memeriksa jutaan transaksi satu per satu,
+        tetapi model yang sudah belajar bisa.</p></div>
+      <div><div class="q4__k" data-i="4">Bagaimana caranya?</div>
+        <p>Kumpulkan data lama <strong>berlabel</strong> (sudah diketahui kelasnya) → model belajar polanya →
+        uji di data yang belum pernah dilihat → pakai untuk kasus baru.</p></div>
+    </div>
+
+    <div class="vs">
+      <div><h4>Klasifikasi</h4><ul>
+        <li>Menebak kelas <strong>saat ini</strong></li>
+        <li>Contoh: pemohon ini termasuk risiko rendah, sedang, atau tinggi?</li></ul></div>
+      <div><h4>Prediksi</h4><ul>
+        <li>Sama dengan klasifikasi/estimasi, tetapi yang ditebak adalah <strong>perilaku atau nilai di masa depan</strong></li>
+        <li>Contoh: pelanggan mana yang akan default dalam 6 bulan ke depan?</li></ul></div>
+    </div>
+
+    <div class="vs">
+      <div><h4>👩‍🏫 Supervised (ada "guru")</h4><ul>
+        <li>Data punya <strong>input + target/label</strong></li>
+        <li>Model belajar mencocokkan input dengan jawaban benar</li>
+        <li>Contoh: KNN, pohon keputusan, regresi logistik, SVM, ANN</li></ul></div>
+      <div><h4>🧭 Unsupervised (tanpa "guru")</h4><ul>
+        <li>Data <strong>tidak punya label</strong></li>
+        <li>Model mencari pola/kelompok tersembunyi sendiri</li>
+        <li>Contoh: analisis klaster (k-means, hierarkis)</li></ul></div>
+    </div>
+
+    <h2 id="alur">Alur kerja: latihan dulu, baru ujian</h2>
+    <div class="analogi">
+      <b>Analogi belajar untuk ujian.</b> Kamu mengerjakan banyak <em>soal latihan beserta kunci jawabannya</em>
+      (training set). Lalu kemampuanmu diukur dengan <em>soal ujian yang belum pernah kamu lihat</em> (test set).
+      Kalau kamu hanya menghafal kunci soal latihan, nilai ujianmu jelek — itulah <strong>overfitting</strong>.
+    </div>
+    <div class="flow">
+      <span class="step">Data berlabel</span><span class="arr">→</span>
+      <span class="step">Bagi: training &amp; test</span><span class="arr">→</span>
+      <span class="step">Latih model di training</span><span class="arr">→</span>
+      <span class="step">Ukur akurasi di test</span><span class="arr">→</span>
+      <span class="step hi">Pakai untuk data baru</span>
+    </div>
+    <div class="box box--awas">
+      <div class="box__t">Jangan biarkan "soal ujian bocor"</div>
+      <p style="margin-bottom:0">Data test <strong>tidak boleh ikut memengaruhi</strong> pelatihan. Kesalahan klasik (slide ANN):
+      latih → uji → hasil jelek → latih lagi sambil melihat hasil test → … Lama-lama test set diam-diam ikut menjadi
+      bagian training, dan akurasinya tidak lagi menjamin model bagus di dunia nyata.</p>
+    </div>
+
+    <h2 id="gambaran">Gambaran masalahnya: memisahkan dua kelompok</h2>
+    <p>Bayangkan data nasabah digambar dengan dua atribut: <strong>saldo</strong> dan <strong>umur</strong>.
+    Setiap titik diberi warna sesuai kelasnya. Pertanyaannya: atribut mana yang membedakan, dan di nilai berapa
+    kita menebak "lancar" atau "macet"? Slide memberi dua cara:</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 640 232" role="img" aria-label="Dua cara memisahkan kelas: aturan bertingkat dan garis pemisah">
+        <text class="tx" x="170" y="18" text-anchor="middle" font-weight="700">Cara 1 · aturan bertingkat (pohon)</text>
+        <text class="tx" x="490" y="18" text-anchor="middle" font-weight="700">Cara 2 · garis pemisah (fungsi)</text>
+        <path class="ln" d="M40 30 V200 H300 M360 30 V200 H620"/>
+        <text class="tx-s" x="170" y="220" text-anchor="middle">Saldo →</text>
+        <text class="tx-s" x="490" y="220" text-anchor="middle">Saldo →</text>
+        <text class="tx-s" transform="rotate(-90 24 115)" x="24" y="115" text-anchor="middle">Umur →</text>
+        <path d="M165 30 V200 M40 110 H165 M165 125 H300" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+        <text class="tx-s" x="168" y="42">saldo = 50</text>
+        <path d="M360 100 L620 195" stroke="var(--accent)" stroke-width="2.2" fill="none"/>
+        <path d="M360 85 L620 200" stroke="var(--ink-3)" stroke-width="1.2" stroke-dasharray="4 4" fill="none"/>
+        <text class="tx-s" x="540" y="148">garis lain pun bisa</text>
+        <g>
+          <circle class="nd-r" cx="75" cy="170" r="5"/><circle class="nd-r" cx="95" cy="140" r="5"/><circle class="nd-r" cx="110" cy="178" r="5"/>
+          <circle class="nd-r" cx="135" cy="160" r="5"/><circle class="nd-r" cx="150" cy="150" r="5"/><circle class="nd-r" cx="190" cy="180" r="5"/>
+          <circle class="nd-g" cx="205" cy="62" r="5"/><circle class="nd-g" cx="240" cy="85" r="5"/><circle class="nd-g" cx="270" cy="58" r="5"/>
+          <circle class="nd-g" cx="255" cy="140" r="5"/><circle class="nd-g" cx="110" cy="70" r="5"/><circle class="nd-g" cx="215" cy="105" r="5"/>
+        </g>
+        <g>
+          <circle class="nd-r" cx="395" cy="170" r="5"/><circle class="nd-r" cx="415" cy="140" r="5"/><circle class="nd-r" cx="430" cy="178" r="5"/>
+          <circle class="nd-r" cx="455" cy="160" r="5"/><circle class="nd-r" cx="470" cy="150" r="5"/><circle class="nd-r" cx="510" cy="180" r="5"/>
+          <circle class="nd-g" cx="525" cy="62" r="5"/><circle class="nd-g" cx="560" cy="85" r="5"/><circle class="nd-g" cx="590" cy="58" r="5"/>
+          <circle class="nd-g" cx="575" cy="140" r="5"/><circle class="nd-g" cx="430" cy="70" r="5"/><circle class="nd-g" cx="535" cy="105" r="5"/>
+        </g>
+      </svg>
+      <div class="fig__cap"><b>Hijau = lancar, merah = macet.</b> Cara 1 memotong ruang dengan aturan "jika saldo &lt; 50 dan umur &lt; …"
+        (inilah pohon keputusan); satu titik hijau di kanan bawah tetap salah tebak — pemisahan jarang sempurna.
+        Cara 2 memakai garis lurus (regresi logistik, SVM). Ada banyak garis yang sama-sama memisahkan; tiap metode punya kriteria
+        sendiri untuk memilih yang terbaik.</div>
+    </div>
+
+    <div class="box box--inti">
+      <div class="box__t">Apa kriteria pemisah terbaik?</div>
+      <p style="margin-bottom:0">Pemisah terbaik menghasilkan kelompok-kelompok yang <strong>se-homogen (semurni) mungkin</strong>:
+      isinya sebisa mungkin satu kelas saja. Ukuran kemurnian yang dipakai antara lain <strong>entropi</strong>.
+      Atribut dan titik potong terbaik adalah yang <strong>paling banyak menurunkan entropi</strong>
+      (detailnya di halaman <a href="pohon.html">Pohon keputusan</a>).</p>
+    </div>
+
+    <h2 id="knn">K-Nearest Neighbor (KNN): "kamu mirip siapa?"</h2>
+    <div class="analogi">
+      <b>Analogi pindah ke kompleks baru.</b> Ingin menebak apakah rumah baru di ujung jalan dihuni keluarga muda atau pensiunan?
+      Lihat saja <em>beberapa tetangga terdekatnya</em>. Kalau mayoritas tetangga terdekat keluarga muda, tebakanmu: keluarga muda.
+    </div>
+    <p>Klasifikasi berbasis jarak menaruh objek di kelas yang paling "dekat". Kelas bisa diwakili oleh
+    <strong>sentroid</strong> (nilai tengah), <strong>medoid</strong> (satu titik wakil), atau <strong>titik-titik individualnya</strong>
+    — yang terakhir inilah KNN.</p>
+    <ol class="steps">
+      <li><strong>Siapkan training set</strong> yang kelasnya sudah diketahui.</li>
+      <li><strong>Hitung jarak</strong> (biasanya Euclidean) dari objek baru ke <em>setiap</em> titik training.</li>
+      <li><strong>Ambil K titik terdekat.</strong></li>
+      <li><strong>Voting mayoritas</strong>: objek baru masuk kelas yang paling banyak di antara K tetangga itu.</li>
+    </ol>
+
+    <p><strong>Contoh (dibuat untuk latihan):</strong> pemohon baru berumur 33 tahun dengan saldo 6 (juta). Data lama:</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Nasabah</th><th>Umur</th><th>Saldo</th><th>Kelas</th><th>Jarak ke (33, 6)</th><th>Urutan</th></tr></thead>
+        <tbody>
+          <tr><td>C</td><td>35</td><td>8</td><td>lancar</td><td class="hl">$\sqrt{2^2+2^2} = 2{,}83$</td><td>1</td></tr>
+          <tr><td>B</td><td>30</td><td>3</td><td>macet</td><td class="hl">$\sqrt{3^2+3^2} = 4{,}24$</td><td>2</td></tr>
+          <tr><td>F</td><td>28</td><td>6</td><td>macet</td><td class="hl">$\sqrt{5^2+0^2} = 5{,}00$</td><td>3</td></tr>
+          <tr><td>A</td><td>25</td><td>2</td><td>macet</td><td>8,94</td><td>4</td></tr>
+          <tr><td>D</td><td>45</td><td>9</td><td>lancar</td><td>12,37</td><td>5</td></tr>
+          <tr><td>E</td><td>50</td><td>7</td><td>lancar</td><td>17,03</td><td>6</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>K</th><th>Tetangga yang dipakai</th><th>Suara</th><th>Tebakan</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>C</td><td>1 lancar</td><td class="opt">lancar</td></tr>
+          <tr><td>3</td><td>C, B, F</td><td>1 lancar : 2 macet</td><td class="bad">macet</td></tr>
+          <tr><td>5</td><td>C, B, F, A, D</td><td>2 lancar : 3 macet</td><td class="bad">macet</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box--tips">
+      <div class="box__t">Pelajaran dari contoh ini</div>
+      <ul style="margin-bottom:0">
+        <li><strong>Nilai K mengubah jawaban.</strong> K kecil peka terhadap satu titik "aneh"; K besar lebih stabil. Pilih K ganjil agar tidak seri (2 kelas).</li>
+        <li><strong>Skala harus setara.</strong> Umur (puluhan) dan saldo (satuan juta) berbeda skala; atribut berskala besar akan mendominasi jarak. Biasanya distandardisasi dulu (nilai z).</li>
+        <li><strong>Mahal saat menebak:</strong> setiap objek baru harus dibandingkan dengan seluruh $q$ data training → $O(q)$ per objek. KNN tidak "belajar" di depan; semua kerja dilakukan saat menebak.</li>
+      </ul>
+    </div>
+
+    <h2 id="pohon-singkat">Pohon keputusan (sekilas)</h2>
+    <p>Ide dasarnya: memakai <strong>serangkaian aturan berurutan</strong> berdasarkan atribut objek. Sering kali objek tidak bisa
+    dipisah sempurna, jadi setiap daun diberi <strong>nilai peluang</strong>. Contoh pohon di slide (kredit macet/<em>write-off</em>):</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Aturan (jalur di pohon)</th><th>Kelas daun</th><th>Isi daun</th><th>Peluang biasa $n/(n+m)$</th><th>Koreksi Laplace</th></tr></thead>
+        <tbody>
+          <tr><td>Saldo &lt; 50K dan umur &lt; 50</td><td>Write-off</td><td>12 dari 12</td><td>1,000</td><td class="hl">13/14 = 0,929</td></tr>
+          <tr><td>Saldo &lt; 50K dan umur ≥ 50</td><td>No write-off</td><td>2 dari 3</td><td>0,667</td><td class="hl">3/5 = 0,600</td></tr>
+          <tr><td>Saldo ≥ 50K dan umur &lt; 45</td><td>Write-off</td><td>4 dari 7</td><td>0,571</td><td class="hl">5/9 = 0,556</td></tr>
+          <tr><td>Saldo ≥ 50K dan umur ≥ 45</td><td>No write-off</td><td>10 dari 10</td><td>1,000</td><td class="hl">11/12 = 0,917</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box--rumus">
+      <div class="box__t">Koreksi Laplace (slide 12)</div>
+      $$p(c) = \frac{n + 1}{n + m + 2}$$
+      <p style="margin:.3rem 0 0">$n$ = banyak titik di daun yang <strong>termasuk</strong> kelas $c$, $m$ = banyak titik yang <strong>tidak</strong> termasuk.
+      Gunanya: daun yang isinya sedikit tidak terlalu "sok yakin". Daun 2 dari 2 tidak langsung dianggap pasti 100%,
+      melainkan $3/4 = 0{,}75$; daun 20 dari 20 menjadi $21/22 = 0{,}955$ — makin banyak bukti, makin mendekati 1.</p>
+    </div>
+
+    <h2 id="logit">Regresi logistik (logit): menebak peluang</h2>
+    <div class="q4">
+      <div><div class="q4__k" data-i="1">Apa itu?</div>
+        <p>Model yang menghitung <strong>peluang</strong> sebuah objek masuk kelas tertentu (misalnya "diterima"),
+        berdasarkan sekumpulan variabel prediktor, memakai <strong>fungsi logistik</strong> berbentuk huruf S.</p></div>
+      <div><div class="q4__k" data-i="2">Kenapa bukan regresi biasa?</div>
+        <p>Regresi linear bisa menghasilkan angka −0,3 atau 1,4 yang mustahil sebagai peluang.
+        Fungsi logistik selalu memberi nilai <strong>di antara 0 dan 1</strong>.</p></div>
+    </div>
+    <div class="box box--rumus">
+      <div class="box__t">Dua langkah regresi logistik</div>
+      $$z = b_0 + b_1x_1 + b_2x_2 + \dots + b_kx_k \qquad\Rightarrow\qquad p = \frac{1}{1 + e^{-z}}$$
+      <p style="margin:.3rem 0 0">Lalu pakai ambang (biasanya 0,5): <strong>$p \ge 0{,}5$ → kelas 1</strong>, $p &lt; 0{,}5$ → kelas 0.
+      Perhatikan: $z = 0$ tepat memberi $p = 0{,}5$.</p>
+    </div>
+
+    <div class="fig">
+      <svg viewBox="0 0 340 228" role="img" aria-label="Kurva logistik berbentuk S dengan ambang 0,5">
+        <path class="ln" d="M40 20 V190 H305"/>
+        <path d="M40 110 H305" stroke="var(--ink-3)" stroke-dasharray="4 4" stroke-width="1.2"/>
+        <path d="M40 189.6 L61.7 188.9 L83.3 187.1 L105 182.5 L126.7 171 L148.3 147 L170 110 L191.7 73 L213.3 49 L235 37.5 L256.7 32.9 L278.3 31.1 L300 30.4" fill="none" stroke="var(--accent)" stroke-width="2.6"/>
+        <text class="tx-s" x="34" y="34" text-anchor="end">1</text><text class="tx-s" x="34" y="114" text-anchor="end">0,5</text><text class="tx-s" x="34" y="193" text-anchor="end">0</text>
+        <text class="tx-s" x="170" y="206" text-anchor="middle">z = 0</text>
+        <text class="tx-s" x="172" y="222" text-anchor="middle">z = b₀ + b₁x₁ + … →</text>
+        <circle class="nd-g" cx="239.8" cy="36.1" r="5.5"/><text class="tx-s" x="232" y="60" text-anchor="middle">p = 0,96 → diterima</text>
+        <circle class="nd-r" cx="65.1" cy="188.8" r="5.5"/><text class="tx-s" x="44" y="138">p = 0,008 → ditolak</text>
+      </svg>
+      <div class="fig__cap"><b>Kurva logistik.</b> Makin besar $z$, peluang makin dekat 1; makin kecil, makin dekat 0.
+        Dua titik adalah pelamar baru dari contoh di bawah.</div>
+    </div>
+
+    <h3 id="logit-contoh">Contoh: penerimaan mahasiswa (slide Python)</h3>
+    <p>Data historis 40 pelamar dengan tiga prediktor: <strong>skor GMAT</strong>, <strong>IPK</strong>, dan
+    <strong>pengalaman kerja (tahun)</strong>; target: diterima (1) atau tidak (0). Hasil pelatihan:</p>
+    <div class="box box--rumus">
+      $$z = -31{,}988 + 0{,}037\,\text{GMAT} + 0{,}721\,\text{IPK} + 1{,}291\,\text{Pengalaman}$$
+    </div>
+    <p><strong>Menghitung pelamar baru (GMAT 740, IPK 3,7, pengalaman 4 tahun):</strong></p>
+    <ol class="steps">
+      <li>$0{,}037 \times 740 = 27{,}380$; $\;0{,}721 \times 3{,}7 = 2{,}668$; $\;1{,}291 \times 4 = 5{,}164$</li>
+      <li>$z = -31{,}988 + 27{,}380 + 2{,}668 + 5{,}164 = 3{,}224$</li>
+      <li>$p = 1/(1 + e^{-3{,}224}) = 0{,}962$ → karena $\ge 0{,}5$, prediksi <strong>diterima (1)</strong>.</li>
+    </ol>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Pelamar baru</th><th>GMAT</th><th>IPK</th><th>Pengalaman</th><th>$z$</th><th>$p$</th><th>Prediksi</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>590</td><td>2,0</td><td>3</td><td>−4,843</td><td>0,008</td><td>0</td></tr>
+          <tr><td>2</td><td>740</td><td>3,7</td><td>4</td><td>3,224</td><td>0,962</td><td class="hl">1</td></tr>
+          <tr><td>3</td><td>680</td><td>3,3</td><td>6</td><td>3,297</td><td>0,964</td><td class="hl">1</td></tr>
+          <tr><td>4</td><td>610</td><td>2,3</td><td>1</td><td>−6,469</td><td>0,002</td><td>0</td></tr>
+          <tr><td>5</td><td>710</td><td>3,0</td><td>5</td><td>2,900</td><td>0,948</td><td class="hl">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="logit-baca">Cara membaca koefisien</h3>
+    <ul>
+      <li><strong>Tanda</strong>: semua koefisien positif → makin tinggi GMAT, IPK, dan pengalaman, makin besar peluang diterima.</li>
+      <li><strong>Odds ratio</strong> $= e^{b}$: berapa kali lipat <em>odds</em> (peluang ÷ peluang gagal) berubah bila variabel naik 1 satuan:
+        GMAT +1 poin → ×1,038 (+10 poin → ×1,448); IPK +1 → ×2,056; pengalaman +1 tahun → ×3,636.</li>
+      <li><strong>Jangan bandingkan besar koefisien begitu saja</strong>: satuannya berbeda (1 poin GMAT jauh lebih kecil artinya daripada 1 poin IPK).</li>
+    </ul>
+
+    <h2 id="svm">Support Vector Machine (SVM): jalan selebar mungkin</h2>
+    <div class="analogi">
+      <b>Analogi membuat jalan di antara dua kampung.</b> Kamu ingin membangun jalan lurus yang memisahkan dua kampung, dan
+      jalannya harus <em>selebar mungkin</em> tanpa menabrak rumah. Garis tengah jalan itulah pemisahnya. Yang menentukan
+      lebar jalan hanyalah rumah-rumah paling depan di tepi jalan — itulah <strong>support vector</strong>.
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 340 232" role="img" aria-label="SVM: garis pemisah dengan margin terlebar">
+        <path d="M50 200 L210 40 M130 200 L290 40" stroke="var(--ink-3)" stroke-width="1.4" stroke-dasharray="6 4" fill="none"/>
+        <path d="M90 200 L250 40" stroke="var(--accent)" stroke-width="2.6" fill="none"/>
+        <path d="M143 113 L177 147" stroke="var(--ink-2)" stroke-width="1.4" marker-start="url(#svmA)" marker-end="url(#svmA)"/>
+        <defs><marker id="svmA" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-2)"/></marker></defs>
+        <text class="tx-s" x="183" y="128">margin</text>
+        <text class="tx" x="252" y="34">pemisah</text>
+        <circle class="nd-g" cx="60" cy="60" r="5"/><circle class="nd-g" cx="70" cy="130" r="5"/><circle class="nd-g" cx="110" cy="95" r="5"/>
+        <circle class="nd-g" cx="150" cy="55" r="5"/><circle class="nd-g" cx="100" cy="150" r="5"/><circle class="nd-g" cx="170" cy="80" r="5"/>
+        <circle class="nd-r" cx="220" cy="110" r="5"/><circle class="nd-r" cx="250" cy="150" r="5"/><circle class="nd-r" cx="215" cy="185" r="5"/>
+        <circle class="nd-r" cx="270" cy="115" r="5"/><circle class="nd-r" cx="175" cy="195" r="5"/><circle class="nd-r" cx="285" cy="180" r="5"/>
+        <circle cx="100" cy="150" r="10" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+        <circle cx="170" cy="80" r="10" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+        <circle cx="220" cy="110" r="10" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+        <text class="tx-s" x="170" y="224" text-anchor="middle">titik berlingkar = support vector</text>
+      </svg>
+      <div class="fig__cap"><b>Ide SVM.</b> Cari dua garis sejajar dengan jarak <em>terlebar</em> yang memisahkan dua kelompok; garis di tengahnya
+        menjadi fungsi diskriminan linear. Jarak kedua garis sejajar = <b>margin</b>; tujuan SVM: <b>memaksimumkan margin</b>.</div>
+    </div>
+    <p><strong>Bagaimana kalau titik-titik tidak bisa dipisah garis lurus?</strong> SVM memberi <strong>penalti</strong> pada titik yang
+    salah sisi. Total penalti disebut <strong>loss</strong>, dan tujuannya berubah menjadi <strong>meminimumkan loss</strong>. Dua contoh fungsi loss di slide:</p>
+    <div class="vs">
+      <div><h4>Zero-one loss</h4><ul>
+        <li>Setiap titik yang salah kelas didenda <strong>1</strong>, benar didenda 0</li>
+        <li>Tidak peduli seberapa jauh salahnya</li></ul></div>
+      <div><h4>Hinge loss (dipakai SVM)</h4><ul>
+        <li>Denda 0 bila titik berada di sisi yang benar di luar margin</li>
+        <li>Denda <strong>naik lurus</strong> makin jauh titik masuk ke sisi yang salah</li></ul></div>
+    </div>
+
+    <div class="box box--inti">
+      <div class="box__t">Logit vs SVM: mana yang lebih baik?</div>
+      <p style="margin-bottom:0">Tidak ada pemenang mutlak. Logit memberi <strong>peluang</strong> dan semua titik ikut memengaruhi garis;
+      SVM hanya dipengaruhi titik-titik di dekat batas sehingga tidak terganggu titik yang jauh. Yang menentukan:
+      <strong>mana yang akurasinya lebih baik di data test</strong> untuk masalah tersebut.</p>
+    </div>
+
+    <h2 id="evaluasi">Menilai model: confusion matrix</h2>
+    <p>Pertanyaan penting di slide: <em>bagaimana kita tahu model sudah belajar cukup dan sah dipakai?</em> Jawabannya:
+    bandingkan tebakan model dengan jawaban sebenarnya di data test, lalu rangkum dalam tabel 2 × 2.</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th></th><th>Prediksi: 1 (positif)</th><th>Prediksi: 0 (negatif)</th></tr></thead>
+        <tbody>
+          <tr><th>Aktual: 1</th><td class="hl"><strong>True Positive (TP)</strong><br>benar menebak positif</td><td><strong>False Negative (FN)</strong><br>kecolongan · <em>Type II error</em></td></tr>
+          <tr><th>Aktual: 0</th><td><strong>False Positive (FP)</strong><br>alarm palsu · <em>Type I error</em></td><td class="hl"><strong>True Negative (TN)</strong><br>benar menebak negatif</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="plain"><b>Type I vs Type II dalam bahasa sehari-hari:</b> <em>Type I</em> = menolak hipotesis awal padahal benar
+    (alarm kebakaran berbunyi padahal tidak ada api). <em>Type II</em> = tidak menolak hipotesis awal padahal salah
+    (ada api, alarm diam saja). Mana yang lebih mahal tergantung konteks: pada deteksi penipuan, kecolongan (FN) biasanya lebih mahal.</div>
+
+    <p><strong>Contoh dari model penerimaan mahasiswa (10 data test):</strong></p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>No</th><th>GMAT</th><th>IPK</th><th>Pengalaman</th><th>Aktual</th><th>Prediksi</th><th>Hasil</th></tr></thead>
+        <tbody>
+          <tr><td>22</td><td>550</td><td>2,3</td><td>4</td><td>0</td><td>0</td><td>TN</td></tr>
+          <tr><td>20</td><td>620</td><td>3,3</td><td>2</td><td>1</td><td>0</td><td class="bad">FN</td></tr>
+          <tr><td>25</td><td>670</td><td>3,3</td><td>6</td><td>1</td><td>1</td><td>TP</td></tr>
+          <tr><td>4</td><td>680</td><td>3,9</td><td>4</td><td>0</td><td>1</td><td class="bad">FP</td></tr>
+          <tr><td>10</td><td>610</td><td>2,7</td><td>3</td><td>0</td><td>0</td><td>TN</td></tr>
+          <tr><td>15</td><td>610</td><td>3,0</td><td>1</td><td>0</td><td>0</td><td>TN</td></tr>
+          <tr><td>28</td><td>650</td><td>3,7</td><td>6</td><td>1</td><td>1</td><td>TP</td></tr>
+          <tr><td>11</td><td>690</td><td>3,7</td><td>5</td><td>1</td><td>1</td><td>TP</td></tr>
+          <tr><td>18</td><td>540</td><td>2,7</td><td>2</td><td>0</td><td>0</td><td>TN</td></tr>
+          <tr><td>29</td><td>660</td><td>3,3</td><td>5</td><td>1</td><td>1</td><td>TP</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box--rumus">
+      <div class="box__t">Akurasi dan ukuran tambahan</div>
+      $$\text{Akurasi} = \frac{TP + TN}{\text{semua}} = \frac{4 + 4}{10} = 80\%$$
+      <p style="margin:.3rem 0 0">Ukuran tambahan yang sering ditanyakan (bukan dari slide): <strong>presisi</strong> $= TP/(TP+FP) = 4/5$ —
+      dari yang ditebak positif, berapa yang benar; <strong>recall/sensitivitas</strong> $= TP/(TP+FN) = 4/5$ — dari yang benar-benar positif, berapa yang tertangkap.</p>
+    </div>
+    <div class="box box--awas">
+      <div class="box__t">Akurasi bisa menipu</div>
+      <p style="margin-bottom:0">Jika 95% transaksi asli dan 5% palsu, model yang selalu menebak "asli" sudah berakurasi 95% — padahal
+      tidak pernah menangkap satu pun penipuan. Karena itu selalu lihat isi confusion matrix-nya, bukan hanya angka akurasi.</p>
+    </div>
+
+    <h2 id="ringkasan">Ringkasan: kapan pakai apa?</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Metode</th><th>Ide dalam satu kalimat</th><th>Kelebihan</th><th>Kekurangan</th></tr></thead>
+        <tbody>
+          <tr><td><strong>KNN</strong></td><td>Ikut mayoritas K tetangga terdekat</td><td>Sederhana, tanpa pelatihan</td><td>Lambat saat menebak, peka skala dan K</td></tr>
+          <tr><td><strong>Pohon keputusan</strong></td><td>Aturan "jika–maka" bertingkat</td><td>Mudah dijelaskan, cepat</td><td>Mudah overfitting bila terlalu dalam</td></tr>
+          <tr><td><strong>Regresi logistik</strong></td><td>Peluang lewat kurva S</td><td>Memberi peluang, koefisien bisa ditafsirkan</td><td>Batas pemisahnya linear</td></tr>
+          <tr><td><strong>SVM</strong></td><td>Pemisah dengan margin terlebar</td><td>Kuat, tak terganggu titik jauh</td><td>Tidak langsung memberi peluang</td></tr>
+          <tr><td><strong>ANN</strong></td><td>Jaringan neuron berbobot</td><td>Menangkap pola nonlinear rumit</td><td>Sulit ditafsirkan ("kotak hitam")</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box--inti">
+      <div class="box__t">Benang merah semua metode (slide "Some remarks")</div>
+      <p style="margin-bottom:0">Inputnya sama: sekumpulan objek beserta nilai atributnya <strong>dan</strong> kelas aktualnya. Semua metode menghasilkan model
+      yang "belajar" menempatkan objek ke kelas yang benar, lalu dipakai untuk objek baru. Isu utamanya juga sama:
+      <strong>apakah model sudah belajar cukup, dan apakah sah dipakai?</strong> — dijawab dengan data test.</p>
+    </div>
+
+    <div class="cek">
+      <div class="cek__t">Cek pemahaman</div>
+      <p>(a) Dengan model penerimaan di atas, pelamar dengan GMAT 700, IPK 3,5, pengalaman 3 tahun diprediksi diterima atau tidak?
+      (b) Sebuah model punya TP = 30, FN = 10, FP = 5, TN = 55. Berapa akurasinya, dan berapa banyak Type I error?</p>
+      <details class="solve">
+        <summary>Lihat jawaban</summary>
+        <div class="inner">
+          <p>(a) $z = -31{,}988 + 25{,}9 + 2{,}5235 + 3{,}873 = 0{,}3085$, sehingga $p = 1/(1+e^{-0{,}3085}) = 0{,}577 \ge 0{,}5$ → <strong>diterima</strong>
+          (tipis, karena $z$ hanya sedikit di atas 0).</p>
+          <p style="margin-bottom:0">(b) Akurasi $= (30 + 55)/100 = 85\%$. Type I error = false positive = <strong>5</strong>.</p>
+        </div>
+      </details>
+    </div>
+
+    <nav class="pagenav" aria-label="Navigasi halaman">
+      <a href="metaheuristik.html"><span>Sebelumnya</span><b>← Metaheuristik</b></a>
+      <a class="next" href="pohon.html"><span>Selanjutnya</span><b>Pohon keputusan →</b></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer__in">
+    <div><h4>Riset Operasi</h4><ul>
+      <li><a href="transportasi.html">Masalah transportasi</a></li>
+      <li><a href="heuristik.html">Heuristik &amp; local search</a></li>
+      <li><a href="metaheuristik.html">Simulated annealing &amp; GA</a></li>
+    </ul></div>
+    <div><h4>Analitika Data</h4><ul>
+      <li><a href="klasifikasi.html">Klasifikasi &amp; prediksi</a></li>
+      <li><a href="pohon.html">Pohon keputusan</a></li>
+      <li><a href="ann.html">Jaringan saraf tiruan</a></li>
+      <li><a href="klaster.html">Analisis klaster</a></li>
+      <li><a href="python.html">Analitika dengan Python</a></li>
+    </ul></div>
+    <div><h4>Belajar</h4><ul>
+      <li><a href="latihan.html">Latihan soal &amp; pembahasan</a></li>
+      <li><a href="rumus.html">Ringkasan kilat &amp; koreksi slide</a></li>
+      <li><a href="index.html">Beranda &amp; peta materi</a></li>
+    </ul></div>
+  </div>
+  <div class="footer__bot">
+    <span>Rangkuman UAS · Riset Operasi &amp; Analitika Data</span>
+    <span>Angka contoh dihitung ulang dengan Python</span>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" type="button" aria-label="Kembali ke atas">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous" referrerpolicy="no-referrer" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+<script src="assets/app.js?v=2"></script>
+</body>
+</html>

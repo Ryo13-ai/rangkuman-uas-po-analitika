@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jaringan Saraf Tiruan (Artificial Neural Network)</title>
+<meta name="claude:search" content="Neuron biologis dan tiruan, fungsi aktivasi, topologi jaringan, perceptron dan masalah XOR, propagasi maju, dan backpropagation dengan contoh angka. Bagian dari situs rangkuman belajar UAS berbahasa Indonesia dengan penjelasan sederhana, analogi, contoh angka langkah demi langkah, dan latihan soal. Tampil sebagai artikel dengan daftar isi samping, kotak penjelasan berwarna, tabel, dan diagram.">
+<meta name="description" content="Neuron biologis dan tiruan, fungsi aktivasi, topologi jaringan, perceptron dan masalah XOR, propagasi maju, dan backpropagation dengan contoh angka.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d4ed8'/><path d='M27 70L50 29L73 63Z' stroke='white' stroke-width='7' fill='none' stroke-linejoin='round'/><circle cx='27' cy='70' r='9' fill='white'/><circle cx='50' cy='29' r='9' fill='white'/><circle cx='73' cy='63' r='9' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body class="c-ad">
+<a class="skip" href="#content">Lompat ke konten</a>
+<div class="readbar" id="readbar"></div>
+
+<header class="topbar">
+  <div class="topbar__in">
+    <a class="brand" href="index.html">
+      <span class="brand__mark">UAS</span>
+      <span>Rangkuman UAS <span class="brand__sub">· Riset Operasi &amp; Analitika Data</span></span>
+    </a>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <a href="index.html">Beranda</a>
+      <a href="transportasi.html">Transportasi</a>
+      <a href="heuristik.html">Heuristik</a>
+      <a href="metaheuristik.html">Metaheuristik</a>
+      <a href="klasifikasi.html">Klasifikasi</a>
+      <a href="pohon.html">Pohon</a>
+      <a href="ann.html" aria-current="page">ANN</a>
+      <a href="klaster.html">Klaster</a>
+      <a href="python.html">Python</a>
+      <a href="latihan.html">Latihan</a>
+      <a href="rumus.html">Ringkasan</a>
+      <button class="iconbtn" id="themeToggle" type="button" aria-label="Ganti tema"></button>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+  <details class="toc__wrap" open>
+    <summary>Daftar isi halaman</summary>
+    <aside class="toc">
+      <div class="toc__title">Di halaman ini</div>
+      <nav id="toc" aria-label="Daftar isi"></nav>
+    </aside>
+  </details>
+
+  <main class="content" id="content">
+    <div class="phero">
+      <div class="phero__eyebrow">Analitika Data · Minggu 11 · Artificial Neural Network</div>
+      <h1>Jaringan saraf tiruan (ANN): meniru cara otak belajar</h1>
+      <p class="phero__lead">
+        Otak kita belajar mengenali wajah bukan dari rumus, melainkan dari <em>banyak contoh</em>. ANN meniru itu:
+        sekumpulan "neuron" sederhana yang saling terhubung, dan <strong>kekuatan sambungannya (bobot)</strong> disetel
+        sedikit demi sedikit sampai jaringan bisa menebak dengan benar.
+      </p>
+      <div class="phero__meta">
+        <span class="chip">Neuron: <strong>bobot + bias + aktivasi</strong></span>
+        <span class="chip">Topologi jaringan</span>
+        <span class="chip">Forward propagation (contoh XOR)</span>
+        <span class="chip">Backpropagation</span>
+      </div>
+    </div>
+
+    <h2 id="apa">Apa itu ANN?</h2>
+    <div class="q4">
+      <div><div class="q4__k" data-i="1">Apa itu?</div>
+        <p>Paradigma pengolahan informasi yang <strong>terinspirasi sistem saraf biologis</strong>: kumpulan neuron yang
+        dihubungkan sinapsis. ANN <strong>belajar dari contoh</strong> dengan menyetel kekuatan sambungan antarneuron.</p></div>
+      <div><div class="q4__k" data-i="2">Untuk apa?</div>
+        <p><strong>Pengenalan pola</strong> (tulisan tangan, kanker payudara, serangan jaringan), <strong>aproksimasi fungsi</strong>,
+        <strong>memori asosiatif</strong>, melengkapi pola/deret waktu, mengurangi noise, kompresi, mendeteksi anomali.</p></div>
+      <div><div class="q4__k" data-i="3">Kenapa perlu?</div>
+        <p>Bisa menangkap hubungan <strong>nonlinear</strong>, tahan terhadap data yang <strong>bising, tidak pasti, atau tidak sempurna</strong>,
+        tetap jalan walau sebagian neuron "rusak" (<em>fault tolerant</em>), dan cocok bila <strong>tidak ada model matematika</strong> yang diketahui sebelumnya.</p></div>
+      <div><div class="q4__k" data-i="4">Bagaimana caranya?</div>
+        <p>Tiap neuron: kalikan input dengan bobot → jumlahkan + bias → lewatkan fungsi aktivasi. Bobot awal acak,
+        lalu diperbaiki berulang-ulang dengan <strong>backpropagation</strong> agar error makin kecil.</p></div>
+    </div>
+
+    <h2 id="otak">Inspirasinya: neuron di otak</h2>
+    <p>Seperti algoritma genetika dan simulated annealing, ANN lahir dari meniru alam. Otak manusia berisi sekitar
+    $10^{11}$ neuron, masing-masing terhubung ke sekitar $10^4$ neuron lain. Satu neuron jauh lebih lambat dari gerbang
+    logika silikon (orde milidetik), tetapi otak bekerja <strong>masif paralel</strong> — itulah rahasianya.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Bagian neuron biologis</th><th>Fungsinya</th><th>Padanan di ANN</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Dendrit</strong></td><td>Mengumpulkan sinyal masuk dari neuron lain</td><td><strong>Input</strong> $x_1, x_2, \dots$</td></tr>
+          <tr><td><strong>Badan sel (soma)</strong></td><td>Mengolah sinyal; neuron "menyala" bila rangsangan melebihi hambatan</td><td><strong>Penjumlahan + fungsi aktivasi</strong></td></tr>
+          <tr><td><strong>Akson</strong></td><td>Membawa sinyal keluar ke ribuan cabang</td><td><strong>Output</strong> $y$</td></tr>
+          <tr><td><strong>Sinapsis</strong></td><td>Titik temu; mengubah sinyal jadi merangsang atau menghambat. <em>Belajar = mengubah efektivitas sinapsis</em></td><td><strong>Bobot</strong> $w$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box--inti">
+      <div class="box__t">ANN meniru otak dalam dua hal</div>
+      <ol style="margin-bottom:0">
+        <li><strong>Pengetahuan diperoleh lewat proses belajar</strong> dari lingkungan (contoh-contoh).</li>
+        <li><strong>Kekuatan sambungan (bobot sinapsis) menyimpan pengetahuan itu.</strong></li>
+      </ol>
+    </div>
+
+    <h2 id="neuron">Neuron tiruan, dibangun dalam tiga langkah</h2>
+    <p>Slide membangun model neuron secara bertahap — cara yang bagus untuk memahaminya:</p>
+    <ol class="steps">
+      <li><strong>Jumlahkan input:</strong> $x_1 + x_2 + \dots + x_m$. Masalahnya, semua input dianggap sama penting.</li>
+      <li><strong>"Tidak semua input setara" → beri bobot:</strong> $x_1w_1 + x_2w_2 + \dots + x_mw_m$. Bobot besar = input itu berpengaruh besar; bobot negatif = menghambat.</li>
+      <li><strong>"Sinyal tidak diteruskan apa adanya" → fungsi aktivasi:</strong> hasil penjumlahan dilewatkan fungsi $f$ yang menentukan seberapa kuat neuron menyala.</li>
+    </ol>
+    <div class="fig">
+      <svg viewBox="0 0 600 200" role="img" aria-label="Model neuron tiruan: input, bobot, penjumlahan, fungsi aktivasi, output">
+        <defs><marker id="annA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker></defs>
+        <path class="ln" d="M78 50 L228 90 M78 100 L224 100 M78 150 L228 110" marker-end="url(#annA)"/>
+        <path class="ln" d="M260 40 L260 64" marker-end="url(#annA)"/>
+        <path class="ln" d="M294 100 L368 100 M460 100 L538 100" marker-end="url(#annA)"/>
+        <circle class="nd" cx="60" cy="50" r="18"/><text class="tx" x="60" y="55" text-anchor="middle">x₁</text>
+        <circle class="nd" cx="60" cy="100" r="18"/><text class="tx" x="60" y="105" text-anchor="middle">x₂</text>
+        <circle class="nd" cx="60" cy="150" r="18"/><text class="tx" x="60" y="155" text-anchor="middle">x₃</text>
+        <text class="tx" x="150" y="60" text-anchor="middle">w₁</text><text class="tx" x="150" y="94" text-anchor="middle">w₂</text><text class="tx" x="150" y="143" text-anchor="middle">w₃</text>
+        <circle class="nd-b" cx="260" cy="24" r="15"/><text class="tx" x="260" y="29" text-anchor="middle">b</text>
+        <circle class="nd-a" cx="260" cy="100" r="34"/><text class="tx" x="260" y="107" text-anchor="middle" font-size="22">Σ</text>
+        <rect class="nd-g" x="370" y="75" width="90" height="50" rx="8"/><text class="tx" x="415" y="105" text-anchor="middle">f(net)</text>
+        <circle class="nd" cx="558" cy="100" r="18"/><text class="tx" x="558" y="105" text-anchor="middle">y</text>
+        <text class="tx-s" x="60" y="190" text-anchor="middle">input</text>
+        <text class="tx-s" x="260" y="160" text-anchor="middle">net = Σ wᵢxᵢ + b</text>
+        <text class="tx-s" x="415" y="150" text-anchor="middle">fungsi aktivasi</text>
+        <text class="tx-s" x="558" y="140" text-anchor="middle">output</text>
+      </svg>
+      <div class="fig__cap"><b>Neuron tiruan.</b> Output $= f(\mathbf{W}\mathbf{p} + b)$: input $\mathbf{p}$ (vektor hasil pengukuran) dikali bobot $\mathbf{W}$,
+        ditambah bias $b$ (boleh ada boleh tidak), lalu dilewatkan fungsi transfer/aktivasi $f$.</div>
+    </div>
+    <div class="box box--rumus">
+      <div class="box__t">Rumus satu neuron</div>
+      $$\text{net} = \sum_{i=1}^{m} w_i x_i + b \qquad\qquad y = f(\text{net})$$
+      <p style="margin:.3rem 0 0"><strong>Bias</strong> adalah bobot tambahan yang inputnya selalu tetap (biasanya 1). Gunanya menggeser titik "menyala" neuron,
+      seperti intercept $b_0$ pada regresi.</p>
+    </div>
+    <p><strong>Contoh kecil:</strong> input $(x_1, x_2) = (1, 0)$, bobot $(0{,}5;\ -0{,}3)$, bias $0{,}1$, aktivasi log-sigmoid.
+    $\text{net} = 0{,}5(1) - 0{,}3(0) + 0{,}1 = 0{,}6$, lalu $y = 1/(1+e^{-0{,}6}) = 0{,}6457$.</p>
+
+    <h3 id="aktivasi">Fungsi aktivasi (fungsi transfer)</h3>
+    <p>Fungsi aktivasi <strong>membatasi besar output</strong> dan memberi sifat nonlinear. Nilai contoh pada $n = -1$ dan $n = 2$:</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Nama</th><th>Aturan</th><th>Rentang output</th><th>$f(-1)$</th><th>$f(2)$</th></tr></thead>
+        <tbody>
+          <tr><td>Linear (purelin)</td><td>$f(n) = n$</td><td>bebas</td><td>−1</td><td>2</td></tr>
+          <tr><td>Hard limit (ambang)</td><td>1 jika $n \ge 0$, selain itu 0</td><td>{0, 1}</td><td>0</td><td>1</td></tr>
+          <tr><td>Symmetric hard limit</td><td>+1 jika $n \ge 0$, selain itu −1</td><td>{−1, +1}</td><td>−1</td><td>1</td></tr>
+          <tr><td>Saturating linear</td><td>0 jika $n&lt;0$; $n$ jika $0 \le n \le 1$; 1 jika $n&gt;1$</td><td>[0, 1]</td><td>0</td><td>1</td></tr>
+          <tr><td>Symmetric saturating linear</td><td>−1 jika $n&lt;-1$; $n$ di antaranya; 1 jika $n&gt;1$</td><td>[−1, 1]</td><td>−1</td><td>1</td></tr>
+          <tr><td><strong>Log-sigmoid</strong> (logistik)</td><td>$f(n) = \dfrac{1}{1+e^{-n}}$</td><td>(0, 1)</td><td>0,2689</td><td>0,8808</td></tr>
+          <tr><td><strong>Tan-sigmoid</strong></td><td>$f(n) = \tanh(n) = \dfrac{e^{n}-e^{-n}}{e^{n}+e^{-n}}$</td><td>(−1, 1)</td><td>−0,7616</td><td>0,9640</td></tr>
+          <tr><td>Positive linear (ReLU)</td><td>$f(n) = \max(0, n)$</td><td>[0, ∞)</td><td>0</td><td>2</td></tr>
+          <tr><td>Competitive</td><td>1 untuk neuron dengan $n$ terbesar, 0 untuk lainnya</td><td>{0, 1}</td><td colspan="2">tergantung neuron lain</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="plain"><b>Hubungan dengan regresi logistik:</b> satu neuron dengan aktivasi log-sigmoid <em>persis sama</em> dengan model regresi logistik.
+    ANN bisa dipandang sebagai banyak "regresi logistik" yang disusun berlapis. Catatan: slide menulis versi hyperbolic tangent
+    $\varphi(v) = \tanh(v/2) = \dfrac{1-e^{-v}}{1+e^{-v}}$ — bentuknya sama, hanya skalanya berbeda.</div>
+
+    <h2 id="topologi">Topologi dan jenis jaringan</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Topologi</th><th>Ciri</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Single-layer feedforward</strong></td><td>Input langsung ke lapisan output, tanpa lapisan tersembunyi</td></tr>
+          <tr><td><strong>Multilayer feedforward</strong></td><td>Ada satu atau lebih <strong>hidden layer</strong>; sinyal mengalir satu arah (berarah, tanpa siklus)</td></tr>
+          <tr><td><strong>Recurrent</strong></td><td>Ada <strong>umpan balik</strong> (feedback) — output kembali menjadi input, seperti sistem dinamis</td></tr>
+          <tr><td><strong>Completely connected</strong></td><td>Setiap neuron terhubung ke semua neuron lain</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="vs">
+      <div><h4>Supervised network</h4><ul>
+        <li>Memakai "guru": output yang diinginkan untuk tiap input diberikan</li>
+        <li>Contoh: MLP dengan backpropagation</li></ul></div>
+      <div><h4>Unsupervised network</h4><ul>
+        <li>Mencari pola statistik tersembunyi sendiri</li>
+        <li>Contoh: klasterisasi, PCA, self-organizing map</li></ul></div>
+    </div>
+    <p>Pembeda lain di slide: <strong>continuous</strong> (memodelkan rata-rata laju "tembakan" neuron) vs <strong>spiking</strong>.
+    Model-model lanjutan yang disebut di video: perceptron, Adaline, Hopfield, MLP, RBF network, self-organizing map, deep learning.</p>
+
+    <h3 id="sejarah">Sejarah singkat (penting untuk memahami XOR)</h3>
+    <div class="dl">
+      <div><b>1943</b><span>McCulloch &amp; Pitts: model neuron yang menjalankan fungsi logika sederhana (a OR b, a AND b).</span></div>
+      <div><b>1958</b><span>Rosenblatt: <strong>perceptron</strong>, menyala bila jumlah input berbobot melebihi ambang.</span></div>
+      <div><b>1969</b><span>Minsky &amp; Papert: perceptron satu lapis <strong>tidak bisa mempelajari XOR</strong> → minat dan dana riset anjlok.</span></div>
+      <div><b>1974</b><span>Werbos: <strong>backpropagation</strong> untuk jaringan tiga lapis (input, hidden, output) → bangkit lagi tahun 1980-an.</span></div>
+      <div><b>1990-an</b><span>Aplikasi sukses di kedokteran, pemasaran, manajemen risiko.</span></div>
+    </div>
+
+    <h2 id="and-xor">Dari AND ke XOR: kenapa perlu hidden layer</h2>
+    <p><strong>Satu neuron bisa menghitung AND.</strong> Contoh ADALINE di slide: bobot $w_{0,3} = 0{,}6$, $w_{1,3} = 0{,}6$,
+    bobot bias $w_{2,3} = -0{,}9$, aktivasi fungsi tangga (menyala bila net ≥ 0):</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>$x_0$</th><th>$x_1$</th><th>net $= 0{,}6x_0 + 0{,}6x_1 - 0{,}9$</th><th>Output</th><th>AND</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>0</td><td>−0,9</td><td>0</td><td>0</td></tr>
+          <tr><td>0</td><td>1</td><td>−0,3</td><td>0</td><td>0</td></tr>
+          <tr><td>1</td><td>0</td><td>−0,3</td><td>0</td><td>0</td></tr>
+          <tr><td>1</td><td>1</td><td class="hl">0,3</td><td class="hl">1</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 560 200" role="img" aria-label="AND dapat dipisah satu garis, XOR tidak">
+        <text class="tx" x="120" y="20" text-anchor="middle" font-weight="700">AND: bisa dipisah satu garis</text>
+        <text class="tx" x="400" y="20" text-anchor="middle" font-weight="700">XOR: tidak bisa</text>
+        <path d="M75 45 L190 160" stroke="var(--accent)" stroke-width="2.4" fill="none"/>
+        <circle class="nd-r" cx="60" cy="160" r="9"/><circle class="nd-r" cx="150" cy="160" r="9"/><circle class="nd-r" cx="60" cy="70" r="9"/><circle class="nd-g" cx="150" cy="70" r="9"/>
+        <text class="tx-s" x="60" y="184" text-anchor="middle">(0,0)</text><text class="tx-s" x="150" y="184" text-anchor="middle">(1,0)</text>
+        <text class="tx-s" x="60" y="52" text-anchor="middle">(0,1)</text><text class="tx-s" x="150" y="52" text-anchor="middle">(1,1)</text>
+        <circle class="nd-r" cx="340" cy="160" r="9"/><circle class="nd-g" cx="430" cy="160" r="9"/><circle class="nd-g" cx="340" cy="70" r="9"/><circle class="nd-r" cx="430" cy="70" r="9"/>
+        <text class="tx-s" x="340" y="184" text-anchor="middle">(0,0)</text><text class="tx-s" x="430" y="184" text-anchor="middle">(1,0)</text>
+        <text class="tx-s" x="340" y="52" text-anchor="middle">(0,1)</text><text class="tx-s" x="430" y="52" text-anchor="middle">(1,1)</text>
+        <path d="M300 115 L470 115" stroke="var(--ink-3)" stroke-width="1.4" stroke-dasharray="5 4"/>
+        <text class="tx-s" x="490" y="119">?</text>
+      </svg>
+      <div class="fig__cap"><b>Hijau = output 1, merah = output 0.</b> Pada AND, satu garis lurus cukup memisahkan. Pada XOR (output 1 bila inputnya berbeda),
+        titik hijau berada di pojok yang berseberangan — garis lurus mana pun pasti salah. Karena itu perlu <b>hidden layer</b>.</div>
+    </div>
+
+    <h3 id="forward">Forward propagation pada jaringan XOR (slide 25–31)</h3>
+    <div class="fig">
+      <svg viewBox="0 0 600 215" role="img" aria-label="Jaringan 2-2-1 untuk XOR beserta bobotnya">
+        <defs><marker id="annB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker></defs>
+        <path class="ln" d="M88 60 L260 60 M88 160 L260 160 M86 68 L263 152 M86 152 L263 68 M298 66 L470 104 M298 154 L470 116 M508 110 L566 110" marker-end="url(#annB)"/>
+        <circle class="nd" cx="70" cy="60" r="18"/><text class="tx" x="70" y="65" text-anchor="middle">x₀</text>
+        <circle class="nd" cx="70" cy="160" r="18"/><text class="tx" x="70" y="165" text-anchor="middle">x₁</text>
+        <circle class="nd-a" cx="280" cy="60" r="18"/><text class="tx" x="280" y="65" text-anchor="middle">2</text>
+        <circle class="nd-a" cx="280" cy="160" r="18"/><text class="tx" x="280" y="165" text-anchor="middle">3</text>
+        <circle class="nd-g" cx="490" cy="110" r="18"/><text class="tx" x="490" y="115" text-anchor="middle">4</text>
+        <text class="tx" x="175" y="52" text-anchor="middle">−4,8</text>
+        <text class="tx" x="175" y="178" text-anchor="middle">−5,2</text>
+        <text class="tx" x="122" y="96">5,1</text>
+        <text class="tx" x="122" y="134">4,6</text>
+        <text class="tx" x="390" y="74" text-anchor="middle">5,9</text>
+        <text class="tx" x="390" y="156" text-anchor="middle">5,2</text>
+        <text class="tx-s" x="280" y="32" text-anchor="middle">bias −2,6</text>
+        <text class="tx-s" x="280" y="200" text-anchor="middle">bias −3,2</text>
+        <text class="tx-s" x="490" y="148" text-anchor="middle">bias −2,7</text>
+        <text class="tx" x="582" y="114">y</text>
+      </svg>
+      <div class="fig__cap"><b>Jaringan tiga lapis untuk XOR.</b> Input → hidden (node 2 dan 3) → output (node 4), semua memakai log-sigmoid $\sigma$.
+        Bobot: $x_0\!\to\!2 = -4{,}8$, $x_1\!\to\!2 = 4{,}6$, $x_0\!\to\!3 = 5{,}1$, $x_1\!\to\!3 = -5{,}2$, $2\!\to\!4 = 5{,}9$, $3\!\to\!4 = 5{,}2$.</div>
+    </div>
+    <p>Aturannya: hitung <strong>dari lapisan input ke output</strong>; di setiap neuron hitung jumlah berbobot (+ bias), lalu aktivasinya.</p>
+    <div class="box box--jawab">
+      <div class="box__t">Input (0, 0), langkah demi langkah</div>
+      <p>Node 2: $\sigma(-4{,}8 \cdot 0 + 4{,}6 \cdot 0 - 2{,}6) = \sigma(-2{,}6) = 0{,}0691$</p>
+      <p>Node 3: $\sigma(5{,}1 \cdot 0 - 5{,}2 \cdot 0 - 3{,}2) = \sigma(-3{,}2) = 0{,}0392$</p>
+      <p style="margin-bottom:0">Node 4: $\sigma(5{,}9 \times 0{,}0691 + 5{,}2 \times 0{,}0392 - 2{,}7) = \sigma(-2{,}089) = 0{,}1102$ → dibulatkan <strong>0</strong> ✓</p>
+    </div>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Input</th><th>Node 2</th><th>Node 3</th><th>Output node 4</th><th>Dibulatkan</th><th>XOR</th></tr></thead>
+        <tbody>
+          <tr><td>(0, 0)</td><td>0,0691</td><td>0,0392</td><td>0,1102</td><td>0</td><td>0</td></tr>
+          <tr><td>(0, 1)</td><td>$\sigma(2) = 0{,}8808$</td><td>$\sigma(-8{,}4) = 0{,}0002$</td><td>0,9240</td><td class="hl">1</td><td>1</td></tr>
+          <tr><td>(1, 0)</td><td>$\sigma(-7{,}4) = 0{,}0006$</td><td>$\sigma(1{,}9) = 0{,}8699$</td><td>0,8614</td><td class="hl">1</td><td>1</td></tr>
+          <tr><td>(1, 1)</td><td colspan="3"><em>hitung sendiri di bagian Cek pemahaman</em></td><td>?</td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Jaringan ini berhasil mempelajari pola yang <strong>tidak bisa dipisah secara linear</strong>. Output-nya bilangan riil, jadi perlu
+    aturan untuk memetakannya ke biner (misalnya ≥ 0,5 → 1).</p>
+    <div class="box box--koreksi">
+      <div class="box__t">Koreksi slide 29 dan 30</div>
+      <ul style="margin-bottom:0">
+        <li>Slide 29 menulis node 4 $= \sigma(5{,}9 \times 0{,}069 + 5{,}2 \times 0{,}069 - 2{,}7)$. Nilai node 3 seharusnya <strong>0,0392</strong>, bukan 0,069. Hasil 0,110227 di slide sudah memakai nilai yang benar.</li>
+        <li>Slide 30 menulis node 2 untuk input (0, 1) $= \sigma(4{,}6 - 2{,}6) = 0{,}153269$. Yang benar $\sigma(2) = \mathbf{0{,}880797}$. Output akhir 0,923992 di slide baru cocok bila memakai 0,880797.</li>
+      </ul>
+    </div>
+
+    <h2 id="training">Backpropagation: cara jaringan belajar</h2>
+    <div class="analogi">
+      <b>Analogi menyetel shower.</b> Airnya terlalu dingin? Putar keran panas sedikit. Kepanasan? Putar balik sedikit.
+      Backpropagation melakukan hal yang sama pada ribuan "keran" (bobot) sekaligus: lihat seberapa jauh output meleset dari target,
+      lalu setiap bobot diputar sedikit ke arah yang mengurangi error — dimulai dari lapisan output, mundur ke belakang.
+    </div>
+    <ol class="steps">
+      <li><strong>Mulai dengan bobot acak yang kecil</strong> (dekat nol, jauh di bawah 10).</li>
+      <li><strong>Forward:</strong> masukkan satu contoh training, hitung output.</li>
+      <li><strong>Hitung error</strong> output dibanding target; satu <em>epoch</em> = seluruh training set sekali jalan, error epoch = rata-rata errornya.</li>
+      <li><strong>Backward:</strong> sesuaikan bobot ke lapisan output dulu, lalu mundur ke hidden layer.</li>
+      <li><strong>Ulangi</strong> banyak epoch sampai error cukup kecil atau berhenti membaik.</li>
+    </ol>
+    <div class="box box--rumus">
+      <div class="box__t">Rumus inti backpropagation</div>
+      $$E(x) = \tfrac12\sum_{k}(y_k - t_k)^2 \qquad w \leftarrow w + \eta\left(-\frac{\partial E}{\partial w}\right)$$
+      $$\text{neuron output: } \delta_k = f'(\text{net}_k)\,(t_k - y_k) \qquad
+        \text{neuron hidden: } \delta_j = f'(\text{net}_j)\sum_k \delta_k\, w_{kj} \qquad
+        \Delta w_{kj} = \eta\, \delta_k\, y_j$$
+      <p style="margin:.3rem 0 0">$y$ = output, $t$ = target, $\eta$ = laju belajar (agar tidak mengoreksi berlebihan).
+      Untuk log-sigmoid turunannya sangat praktis: $f'(\text{net}) = f(\text{net})\,(1 - f(\text{net})) = y(1-y)$.</p>
+    </div>
+    <div class="box box--jawab">
+      <div class="box__t">Satu langkah belajar (contoh kecil, angka dicek ulang)</div>
+      <p>Neuron dengan input $(1, 0)$, bobot $(0{,}5;\ -0{,}3)$, bias $0{,}1$, target $t = 1$, $\eta = 0{,}5$:</p>
+      <ol style="margin-bottom:.4rem">
+        <li>Forward: net $= 0{,}6$, $y = 0{,}6457$, error $E = \tfrac12(1 - 0{,}6457)^2 = 0{,}0628$.</li>
+        <li>$\delta = y(1-y)(t-y) = 0{,}6457 \times 0{,}3543 \times 0{,}3543 = 0{,}0811$.</li>
+        <li>$w_1 \leftarrow 0{,}5 + 0{,}5 \times 0{,}0811 \times 1 = 0{,}5405$; $w_2$ tetap $-0{,}3$ (inputnya 0); bias $\leftarrow 0{,}1 + 0{,}5 \times 0{,}0811 = 0{,}1405$.</li>
+        <li>Forward lagi: $y = 0{,}6640$, error turun menjadi $0{,}0565$. Jaringan "belajar" sedikit lebih dekat ke target.</li>
+      </ol>
+    </div>
+    <div class="box box--koreksi">
+      <div class="box__t">Catatan contoh pelatihan XOR di slide</div>
+      <p style="margin-bottom:0">Nilai error per input dan rata-rata error epoch di slide (0,283038) serta nilai $f'(\text{net}_4)$ konsisten.
+      Namun nilai $\delta_4$-nya tidak cocok dengan rumusnya sendiri: misalnya untuk input (0, 0), $\delta_4 = 0{,}2149 \times (0 - 0{,}6873) = -0{,}1477$,
+      sedangkan slide menulis −0,152928. Pegang <strong>rumus dan alurnya</strong>, bukan angka-angka $\delta$ di contoh tersebut.</p>
+    </div>
+
+    <h2 id="masalah">Masalah-masalah dalam pelatihan</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Masalah</th><th>Penjelasan sederhana</th><th>Penangkalnya</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Overtraining</strong> (overfitting)</td><td>Jaringan bekerja terlalu bagus di data latih, menghafal keanehan-keanehannya, lalu kinerjanya turun di data uji</td><td>Pantau error data uji/validasi; hidden node jangan berlebihan</td></tr>
+          <tr><td><strong>Konvergensi buruk</strong></td><td>Gradient descent yang naif bisa mengoreksi bobot terlalu banyak atau terlalu sedikit</td><td>Atur laju belajar $\eta$; gradient descent yang lebih canggih</td></tr>
+          <tr><td><strong>Terjebak minimum lokal</strong></td><td>Bobot awal acak lalu diperbaiki; bila perbaikan berhenti, tidak ada jaminan itu bobot terbaik</td><td>Alat riset operasi seperti simulated annealing; coba beberapa bobot awal</td></tr>
+          <tr><td><strong>Data uji bocor</strong></td><td>Melatih ulang sambil melihat hasil test membuat test set diam-diam jadi bagian training</td><td>Pisahkan training dan test secara tegas</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="desain">Merancang ANN</h2>
+    <ul>
+      <li><strong>Jumlah lapisan:</strong> tiga lapis (input–hidden–output) hampir selalu cukup dan sering lebih baik dari empat; lebih sedikit lapisan juga lebih cepat dilatih dan dijalankan.</li>
+      <li><strong>Jumlah hidden node:</strong> makin banyak, makin rumit pola yang bisa dipelajari — tetapi rawan overtraining. Mulailah dari jumlah <em>sedikit</em>, lalu tambah.</li>
+      <li><strong>Membaca output:</strong> output neuron bukan biner, jadi tentukan sendiri batas "diterima". Bisa juga $n$ tingkat keyakinan dengan $n-1$ neuron output.</li>
+      <li><strong>Pemilihan topologi</strong> (video): tergantung jumlah input (fitur), output, fungsi transfer, dan perlu tidaknya hidden node. Biasanya satu fungsi aktivasi per lapisan; hidden layer umumnya sigmoid.</li>
+      <li>ANN sebagian besar bersifat <strong>empiris</strong>: "tampaknya berhasil di hampir semua kasus yang kita tahu" — pada dasarnya analisis pola statistik.</li>
+    </ul>
+
+    <h2 id="ringkasan">Ringkasan</h2>
+    <div class="flow">
+      <span class="step">Input × bobot</span><span class="arr">→</span>
+      <span class="step">+ bias = net</span><span class="arr">→</span>
+      <span class="step">f(net) = output neuron</span><span class="arr">→</span>
+      <span class="step">Lapis demi lapis (forward)</span><span class="arr">→</span>
+      <span class="step hi">Error → perbaiki bobot (backward)</span>
+    </div>
+    <div class="box box--awas">
+      <div class="box__t">Yang sering keliru di soal</div>
+      <ul style="margin-bottom:0">
+        <li>Lupa menambahkan <strong>bias</strong> saat menghitung net.</li>
+        <li>Memakai output neuron yang salah sebagai input lapisan berikutnya (lihat dua kekeliruan slide di atas).</li>
+        <li>Mengira perceptron satu lapis bisa XOR — tidak bisa; perlu hidden layer.</li>
+        <li>Mengira error data latih kecil berarti model bagus — bisa overtraining.</li>
+      </ul>
+    </div>
+
+    <div class="cek">
+      <div class="cek__t">Cek pemahaman</div>
+      <p>Dengan jaringan XOR di atas, hitung node 2, node 3, dan output node 4 untuk input (1, 1). Apakah jaringan menjawab benar?</p>
+      <details class="solve">
+        <summary>Lihat jawaban</summary>
+        <div class="inner">
+          <p>Node 2: $\sigma(-4{,}8 + 4{,}6 - 2{,}6) = \sigma(-2{,}8) = 0{,}0573$. Node 3: $\sigma(5{,}1 - 5{,}2 - 3{,}2) = \sigma(-3{,}3) = 0{,}0356$.</p>
+          <p style="margin-bottom:0">Node 4: $\sigma(5{,}9 \times 0{,}0573 + 5{,}2 \times 0{,}0356 - 2{,}7) = \sigma(-2{,}177) = 0{,}1019$ → dibulatkan <strong>0</strong>.
+          Benar, karena XOR(1, 1) = 0.</p>
+        </div>
+      </details>
+    </div>
+
+    <nav class="pagenav" aria-label="Navigasi halaman">
+      <a href="pohon.html"><span>Sebelumnya</span><b>← Pohon keputusan</b></a>
+      <a class="next" href="klaster.html"><span>Selanjutnya</span><b>Analisis klaster →</b></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer__in">
+    <div><h4>Riset Operasi</h4><ul>
+      <li><a href="transportasi.html">Masalah transportasi</a></li>
+      <li><a href="heuristik.html">Heuristik &amp; local search</a></li>
+      <li><a href="metaheuristik.html">Simulated annealing &amp; GA</a></li>
+    </ul></div>
+    <div><h4>Analitika Data</h4><ul>
+      <li><a href="klasifikasi.html">Klasifikasi &amp; prediksi</a></li>
+      <li><a href="pohon.html">Pohon keputusan</a></li>
+      <li><a href="ann.html">Jaringan saraf tiruan</a></li>
+      <li><a href="klaster.html">Analisis klaster</a></li>
+      <li><a href="python.html">Analitika dengan Python</a></li>
+    </ul></div>
+    <div><h4>Belajar</h4><ul>
+      <li><a href="latihan.html">Latihan soal &amp; pembahasan</a></li>
+      <li><a href="rumus.html">Ringkasan kilat &amp; koreksi slide</a></li>
+      <li><a href="index.html">Beranda &amp; peta materi</a></li>
+    </ul></div>
+  </div>
+  <div class="footer__bot">
+    <span>Rangkuman UAS · Riset Operasi &amp; Analitika Data</span>
+    <span>Angka contoh dihitung ulang dengan Python</span>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" type="button" aria-label="Kembali ke atas">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous" referrerpolicy="no-referrer" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+<script src="assets/app.js?v=2"></script>
+</body>
+</html>

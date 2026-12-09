@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analisis Klaster — Hierarkis dan K-Means</title>
+<meta name="claude:search" content="Pengelompokan tanpa label: ukuran jarak, standardisasi, metode hierarkis (single, complete, average, centroid, Ward), k-means, k-means++, memilih jumlah klaster, dan profiling. Bagian dari situs rangkuman belajar UAS berbahasa Indonesia dengan penjelasan sederhana, analogi, contoh angka langkah demi langkah, dan latihan soal. Tampil sebagai artikel dengan daftar isi samping, kotak penjelasan berwarna, tabel, dan diagram.">
+<meta name="description" content="Pengelompokan tanpa label: ukuran jarak, standardisasi, metode hierarkis (single, complete, average, centroid, Ward), k-means, k-means++, memilih jumlah klaster, dan profiling.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d4ed8'/><path d='M27 70L50 29L73 63Z' stroke='white' stroke-width='7' fill='none' stroke-linejoin='round'/><circle cx='27' cy='70' r='9' fill='white'/><circle cx='50' cy='29' r='9' fill='white'/><circle cx='73' cy='63' r='9' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body class="c-ad">
+<a class="skip" href="#content">Lompat ke konten</a>
+<div class="readbar" id="readbar"></div>
+
+<header class="topbar">
+  <div class="topbar__in">
+    <a class="brand" href="index.html">
+      <span class="brand__mark">UAS</span>
+      <span>Rangkuman UAS <span class="brand__sub">· Riset Operasi &amp; Analitika Data</span></span>
+    </a>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <a href="index.html">Beranda</a>
+      <a href="transportasi.html">Transportasi</a>
+      <a href="heuristik.html">Heuristik</a>
+      <a href="metaheuristik.html">Metaheuristik</a>
+      <a href="klasifikasi.html">Klasifikasi</a>
+      <a href="pohon.html">Pohon</a>
+      <a href="ann.html">ANN</a>
+      <a href="klaster.html" aria-current="page">Klaster</a>
+      <a href="python.html">Python</a>
+      <a href="latihan.html">Latihan</a>
+      <a href="rumus.html">Ringkasan</a>
+      <button class="iconbtn" id="themeToggle" type="button" aria-label="Ganti tema"></button>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+  <details class="toc__wrap" open>
+    <summary>Daftar isi halaman</summary>
+    <aside class="toc">
+      <div class="toc__title">Di halaman ini</div>
+      <nav id="toc" aria-label="Daftar isi"></nav>
+    </aside>
+  </details>
+
+  <main class="content" id="content">
+    <div class="phero">
+      <div class="phero__eyebrow">Analitika Data · Minggu 12 · Video Klaster bagian 1 &amp; 2</div>
+      <h1>Analisis klaster: mengelompokkan yang mirip, tanpa kunci jawaban</h1>
+      <p class="phero__lead">
+        Bayangkan kamu menuang sekantong kancing campur aduk ke meja dan memilahnya menjadi beberapa tumpukan —
+        tidak ada yang memberi tahu tumpukannya harus apa, kamu sendiri yang melihat <em>mana yang mirip</em>.
+        Itulah analisis klaster: model <strong>unsupervised</strong> yang menemukan kelompok alami di dalam data.
+      </p>
+      <div class="phero__meta">
+        <span class="chip">Metodologi 10 langkah</span>
+        <span class="chip">Ukuran jarak &amp; standardisasi</span>
+        <span class="chip"><strong>Hierarkis</strong>: linkage &amp; dendrogram</span>
+        <span class="chip"><strong>K-means</strong> &amp; k-means++</span>
+      </div>
+    </div>
+
+    <h2 id="apa">Apa itu analisis klaster?</h2>
+    <div class="q4">
+      <div><div class="q4__k" data-i="1">Apa itu?</div>
+        <p>Teknik mengelompokkan <strong>objek</strong> (orang, produk, pelanggan) berdasarkan kemiripan karakteristiknya.
+        Tujuannya: variasi <strong>di dalam</strong> kelompok sekecil mungkin (homogen), variasi <strong>antar</strong> kelompok sebesar mungkin (heterogen).</p></div>
+      <div><div class="q4__k" data-i="2">Untuk apa?</div>
+        <p>Segmentasi pelanggan (contoh bank di slide Python), segmentasi pasar, pengelompokan produk atau pemasok,
+        menyederhanakan ribuan objek menjadi beberapa kelompok agar strateginya bisa dibedakan.</p></div>
+      <div><div class="q4__k" data-i="3">Kenapa perlu?</div>
+        <p>Sering kali data <strong>tidak punya label</strong>. Kita tidak tahu kelompoknya apa saja — justru itu yang ingin ditemukan.
+        Model belajar sendiri tanpa rujukan/target.</p></div>
+      <div><div class="q4__k" data-i="4">Bagaimana caranya?</div>
+        <p>Pilih variabel → samakan skala → ukur kemiripan (jarak) → jalankan algoritma (hierarkis atau k-means) →
+        tentukan jumlah klaster → tafsirkan, validasi, dan buat profil tiap klaster.</p></div>
+    </div>
+
+    <h3 id="beda">Jangan tertukar: klaster, faktor, diskriminan</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Analisis</th><th>Yang dikelompokkan</th><th>Kelompok sudah ada?</th><th>Contoh dari video</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Klaster</strong></td><td><strong>Objek</strong> (baris data)</td><td>Belum — dicari</td><td>Mengelompokkan nasabah berdasarkan umur, pendapatan, utang</td></tr>
+          <tr><td><strong>Faktor</strong></td><td><strong>Variabel</strong> (kolom data)</td><td>Belum — dicari</td><td>Puluhan pertanyaan survei pemasaran diringkas jadi faktor reliabilitas, harga, layanan (satu variabel masuk satu faktor)</td></tr>
+          <tr><td><strong>Diskriminan</strong></td><td>Objek baru</td><td><strong>Sudah ada</strong></td><td>Menempatkan warga baru ke golongan sosial-ekonomi yang tepat untuk bantuan pemerintah</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="plain"><b>Supervised vs unsupervised sekali lagi:</b> logit, pohon keputusan, ANN, dan KNN punya input <em>dan</em> target.
+    Klaster hanya punya input. Karena itu hasil klaster tidak bisa dinilai "benar/salah" seperti akurasi; yang dinilai adalah
+    apakah kelompoknya <strong>masuk akal dan berguna</strong>.</div>
+
+    <h2 id="metodologi">Metodologi: 10 langkah analisis klaster</h2>
+    <p>Video menekankan bahwa klaster bukan sekadar menekan tombol di software. Urutan langkahnya (mengacu Hair dkk.):</p>
+    <ol class="steps">
+      <li><strong>Rumuskan tujuan/pertanyaan penelitian</strong> — eksploratori (mencari pola) atau konfirmatori (menguji dugaan kelompok).</li>
+      <li><strong>Pilih variabel</strong> — ini peran peneliti, bukan komputer. Klaster <em>sangat sensitif</em> terhadap variabel: dua orang dengan jumlah
+        rambut sama akan satu klaster bila variabelnya "jumlah rambut", tetapi bisa beda klaster bila variabelnya postur/tinggi badan.</li>
+      <li><strong>Deteksi outlier</strong> — klaster peka terhadap pencilan; satu outlier bisa membentuk klaster sendiri.</li>
+      <li><strong>Pilih ukuran kemiripan</strong> — metrik (korelasi, jarak) atau non-metrik (<em>matching coefficient</em> untuk data kategorik).</li>
+      <li><strong>Standardisasi</strong> — samakan skala variabel (per variabel atau per observasi).</li>
+      <li><strong>Periksa asumsi</strong> — sampel representatif; tidak ada <strong>multikolinearitas</strong>.</li>
+      <li><strong>Pilih algoritma</strong> — hierarkis, non-hierarkis (k-means), atau kombinasi.</li>
+      <li><strong>Tentukan jumlah klaster.</strong></li>
+      <li><strong>Interpretasi</strong> — dilakukan manusia, bukan software.</li>
+      <li><strong>Validasi dan profiling</strong> — apakah klaster stabil dan relevan; gambarkan ciri tiap kelompok.</li>
+    </ol>
+    <div class="box box--tips">
+      <div class="box__t">Pesan dosen untuk anak TI</div>
+      <p style="margin-bottom:0">Pastikan klaster <strong>kontekstual</strong> dengan masalah yang ingin diselesaikan. Kalau pengelompokan tidak ada gunanya
+      untuk keputusan, jangan dipaksakan.</p>
+    </div>
+
+    <h3 id="standardisasi">Kenapa harus standardisasi?</h3>
+    <p>Jarak dihitung dari selisih angka. Variabel yang angkanya besar akan <strong>mendominasi</strong> jarak, walaupun belum tentu lebih penting.
+    Contoh video: panjang rambut (0–50 cm) dan tinggi badan (140–190 cm) — satuan dan sebarannya berbeda. Ubah ke <strong>nilai z</strong>
+    (umumnya berkisar −3,5 sampai +3,5):</p>
+    <div class="box box--rumus">
+      $$z = \frac{x - \bar{x}}{s}$$
+      <p style="margin:.3rem 0 0">Misalnya tinggi rata-rata 170 cm ($s = 15{,}81$) dan rambut rata-rata 20 cm ($s = 12{,}75$). Orang dengan tinggi 190 cm
+      punya $z = 1{,}26$; rambut 45 cm punya $z = 1{,}96$. Kini keduanya sebanding: rambut 45 cm ternyata lebih "menonjol" di kelompoknya.</p>
+    </div>
+    <div class="box box--awas">
+      <div class="box__t">Multikolinearitas = dihitung dua kali</div>
+      <p style="margin-bottom:0">Jika dua variabel sangat berkorelasi (misalnya berat badan dalam kg dan dalam pon), aspek itu ikut terhitung dua kali dalam jarak,
+      sehingga objek cenderung terkumpul berdasarkan aspek itu saja.</p>
+    </div>
+
+    <h2 id="jarak">Mengukur kemiripan</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Ukuran</th><th>Rumus (dua variabel)</th><th>Contoh S1(1, 1) ke S3(3, 4)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Euclidean</strong> (paling umum)</td><td>$\sqrt{(x_1-x_2)^2 + (y_1-y_2)^2}$</td><td>$\sqrt{4 + 9} = 3{,}61$</td></tr>
+          <tr><td><strong>Squared Euclidean</strong></td><td>$(x_1-x_2)^2 + (y_1-y_2)^2$</td><td>13</td></tr>
+          <tr><td><strong>City-block</strong> (Manhattan)</td><td>$|x_1-x_2| + |y_1-y_2|$</td><td>$2 + 3 = 5$</td></tr>
+          <tr><td><strong>Mahalanobis</strong></td><td>Jarak yang memperhitungkan varians dan korelasi antarvariabel</td><td>—</td></tr>
+          <tr><td><strong>Korelasi</strong></td><td>Kemiripan <em>pola</em> naik-turun, bukan besarnya</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="algoritma">Dua keluarga algoritma</h2>
+    <div class="vs">
+      <div><h4>🌳 Hierarkis</h4><ul>
+        <li><strong>Agglomerative</strong> (bottom-up): tiap objek mula-mula klaster sendiri, lalu yang paling mirip digabung bertahap sampai jadi satu</li>
+        <li><strong>Divisive</strong> (top-down): mulai dari satu klaster besar, lalu dipecah bertahap</li>
+        <li>Jumlah klaster "keluar" dari hasil (dibaca di dendrogram)</li></ul></div>
+      <div><h4>🎯 Partisional / non-hierarkis</h4><ul>
+        <li>Contoh: <strong>k-means</strong>, fuzzy c-means, QT clustering</li>
+        <li>Jumlah klaster $k$ <strong>ditentukan di awal</strong> (a priori)</li>
+        <li>Objek bisa pindah klaster selama iterasi</li></ul></div>
+    </div>
+
+    <h2 id="hierarkis">Klaster hierarkis (agglomerative)</h2>
+    <p>Setelah dua objek digabung, kita perlu cara mengukur jarak <strong>antara klaster</strong> (bukan lagi antara dua titik).
+    Itulah metode <em>linkage</em>:</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Metode</th><th>Jarak dua klaster =</th><th>Analogi</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Single linkage</strong></td><td>Jarak dua anggota yang <strong>paling dekat</strong></td><td>Dua kampung dianggap dekat bila ada satu pasang rumah yang berdekatan</td></tr>
+          <tr><td><strong>Complete linkage</strong></td><td>Jarak dua anggota yang <strong>paling jauh</strong></td><td>Dua kampung dianggap dekat hanya bila rumah terjauhnya pun dekat</td></tr>
+          <tr><td><strong>Average linkage</strong></td><td><strong>Rata-rata</strong> jarak semua pasangan anggota</td><td>Jalan tengah</td></tr>
+          <tr><td><strong>Centroid</strong></td><td>Jarak antara <strong>titik pusat</strong> (rata-rata) kedua klaster</td><td>Jarak antara balai desa</td></tr>
+          <tr><td><strong>Ward</strong></td><td>Gabungkan pasangan yang <strong>kenaikan SSE</strong>-nya (variasi dalam klaster) paling kecil</td><td>Pilih penggabungan yang paling sedikit "mengacak" kelompok</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="sharma">Contoh: 6 orang, pendapatan dan pendidikan (Sharma)</h3>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Subjek</th><th>S1</th><th>S2</th><th>S3</th><th>S4</th><th>S5</th><th>S6</th></tr></thead>
+        <tbody>
+          <tr><th>Pendapatan (puluhan ribu $)</th><td>5</td><td>6</td><td>15</td><td>16</td><td>25</td><td>30</td></tr>
+          <tr><th>Pendidikan (tahun)</th><td>5</td><td>6</td><td>14</td><td>15</td><td>20</td><td>19</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Matriks <strong>jarak Euclidean kuadrat</strong> (contoh: S1–S3 $= 10^2 + 9^2 = 181$):</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th></th><th>S1</th><th>S2</th><th>S3</th><th>S4</th><th>S5</th><th>S6</th></tr></thead>
+        <tbody>
+          <tr><th>S1</th><td>0</td><td class="hl">2</td><td>181</td><td>221</td><td>625</td><td>821</td></tr>
+          <tr><th>S2</th><td class="dim"></td><td>0</td><td>145</td><td>181</td><td>557</td><td>745</td></tr>
+          <tr><th>S3</th><td class="dim"></td><td class="dim"></td><td>0</td><td class="hl">2</td><td>136</td><td>250</td></tr>
+          <tr><th>S4</th><td class="dim"></td><td class="dim"></td><td class="dim"></td><td>0</td><td>106</td><td>212</td></tr>
+          <tr><th>S5</th><td class="dim"></td><td class="dim"></td><td class="dim"></td><td class="dim"></td><td>0</td><td class="hl">26</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Langkah 1:</strong> jarak terkecil = 2 (S1–S2 dan S3–S4) → gabungkan. Lalu berapa jarak klaster {S1, S2} ke S3?</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Metode</th><th>Perhitungan jarak {S1, S2} ke S3</th><th>Hasil</th></tr></thead>
+        <tbody>
+          <tr><td>Single</td><td>min(181, 145)</td><td>145</td></tr>
+          <tr><td>Complete</td><td>max(181, 145)</td><td>181</td></tr>
+          <tr><td>Average</td><td>(181 + 145) / 2</td><td>163</td></tr>
+          <tr><td>Centroid</td><td>pusat {S1, S2} = (5,5; 5,5) → $9{,}5^2 + 8{,}5^2$</td><td>162,5</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Meneruskan penggabungan sampai tinggal satu klaster, urutannya:</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Metode</th><th>Gabung 1–3</th><th>Gabung 4</th><th>Gabung 5</th><th>Solusi 2 klaster</th></tr></thead>
+        <tbody>
+          <tr><td>Single</td><td rowspan="5">{S1,S2}, {S3,S4}, {S5,S6}<br>(jarak 2, 2, 26; pada Ward kenaikan SSE 1, 1, 13)</td><td>{S3,S4}+{S5,S6} di 106</td><td>semua di 145</td><td>{S1,S2} | {S3,S4,S5,S6}</td></tr>
+          <tr><td>Complete</td><td><strong>{S1,S2}+{S3,S4} di 221</strong></td><td>semua di 821</td><td class="hl">{S1,S2,S3,S4} | {S5,S6}</td></tr>
+          <tr><td>Average</td><td>{S3,S4}+{S5,S6} di 176</td><td>semua di 434,5</td><td>{S1,S2} | {S3,S4,S5,S6}</td></tr>
+          <tr><td>Centroid</td><td>{S3,S4}+{S5,S6} di 169</td><td>semua di 388,25</td><td>{S1,S2} | {S3,S4,S5,S6}</td></tr>
+          <tr><td>Ward (kenaikan SSE)</td><td>{S3,S4}+{S5,S6}, naik 169</td><td>semua, naik 517,67</td><td>{S1,S2} | {S3,S4,S5,S6}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box--inti">
+      <div class="box__t">Pelajaran penting</div>
+      <p style="margin-bottom:0">Data yang sama bisa menghasilkan klaster berbeda tergantung metode linkage. Di sini <strong>complete linkage</strong>
+      memberi solusi 2 klaster yang lain dari metode lainnya. Karena itu peneliti harus menafsirkan dan memvalidasi, bukan hanya menerima output.</p>
+    </div>
+
+    <div class="fig">
+      <svg viewBox="0 0 580 232" role="img" aria-label="Dendrogram single linkage untuk enam subjek">
+        <path class="ln" d="M80 200 V192 H150 V200 M240 200 V192 H310 V200 M400 200 V166 H470 V200 M275 192 V81 M435 166 V81 M275 81 H435 M115 192 V39 M355 81 V39 M115 39 H355 M235 39 V24" stroke-width="2"/>
+        <text class="tx" x="80" y="218" text-anchor="middle">S1</text><text class="tx" x="150" y="218" text-anchor="middle">S2</text>
+        <text class="tx" x="240" y="218" text-anchor="middle">S3</text><text class="tx" x="310" y="218" text-anchor="middle">S4</text>
+        <text class="tx" x="400" y="218" text-anchor="middle">S5</text><text class="tx" x="470" y="218" text-anchor="middle">S6</text>
+        <text class="tx-s" x="115" y="186" text-anchor="middle">2</text><text class="tx-s" x="275" y="186" text-anchor="middle">2</text>
+        <text class="tx-s" x="435" y="160" text-anchor="middle">26</text><text class="tx-s" x="355" y="75" text-anchor="middle">106</text>
+        <text class="tx-s" x="235" y="33" text-anchor="middle">145</text>
+        <path d="M50 120 H500" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="6 4"/>
+        <path d="M50 60 H500" stroke="var(--ink-3)" stroke-width="1.3" stroke-dasharray="3 4"/>
+        <text class="tx" x="506" y="124" fill="var(--accent)">3 klaster</text>
+        <text class="tx-s" x="506" y="64">2 klaster</text>
+      </svg>
+      <div class="fig__cap"><b>Dendrogram (single linkage).</b> Tinggi garis horizontal = jarak saat dua klaster digabung (angka kecil di atasnya).
+        Memotong dendrogram secara mendatar memberi solusi klaster: potongan bawah memotong 3 garis tegak → 3 klaster
+        {S1,S2}, {S3,S4}, {S5,S6}; potongan atas → 2 klaster. Lompatan tinggi yang besar menandakan penggabungan yang "dipaksakan".</div>
+    </div>
+
+    <h3 id="ward">Metode Ward langkah demi langkah</h3>
+    <div class="box box--rumus">
+      $$\text{SSE} = \sum (\text{nilai subjek} - \text{rata-rata klasternya})^2$$
+      <p style="margin:.3rem 0 0">Contoh {S1, S2}: rata-rata (5,5; 5,5) → SSE $= 0{,}5^2 + 0{,}5^2 + 0{,}5^2 + 0{,}5^2 = 1$.</p>
+    </div>
+    <ol class="steps">
+      <li>Tiap observasi menjadi klaster sendiri (SSE = 0).</li>
+      <li>Coba gabungkan <strong>semua</strong> pasangan yang mungkin, hitung SSE-nya, pilih yang SSE-nya paling kecil (bila seri, pilih acak).</li>
+      <li>Ulangi: coba gabungkan klaster yang sudah terbentuk dengan sisa subjek/klaster, pilih kenaikan SSE terkecil — sampai tinggal satu klaster.</li>
+      <li>Gambarkan urutan penggabungannya sebagai <strong>dendrogram</strong>.</li>
+    </ol>
+
+    <h2 id="kmeans">K-means</h2>
+    <div class="analogi">
+      <b>Analogi membangun k pos ronda.</b> Kamu menaruh k pos sembarangan di kompleks. Setiap rumah ikut pos terdekat.
+      Lalu tiap pos dipindah ke tengah-tengah rumah anggotanya. Karena pos bergeser, beberapa rumah kini lebih dekat ke pos lain dan pindah.
+      Ulangi sampai tidak ada lagi rumah yang pindah.
+    </div>
+    <ol class="steps">
+      <li><strong>Tentukan jumlah klaster $k$.</strong> (Data harus numerik — k-means tidak bisa langsung memakai data kategorik.)</li>
+      <li><strong>Tentukan sentroid awal</strong> — sembarang, atau sistematis: ambil $k$ sampel pertama sebagai sentroid.</li>
+      <li><strong>Hitung jarak</strong> setiap sampel ke setiap sentroid (Euclidean, atau Mahalanobis dll.) dan masukkan ke sentroid terdekat.</li>
+      <li><strong>Hitung ulang sentroid</strong> = rata-rata anggota tiap klaster.</li>
+      <li><strong>Periksa:</strong> bila ada sampel yang lebih dekat ke sentroid klaster lain, pindahkan dan kembali ke langkah 4. Bila tidak ada lagi yang pindah → selesai.</li>
+    </ol>
+    <p>Tujuannya: jarak setiap data ke sentroid klasternya sekecil mungkin, yaitu meminimumkan
+    $\text{SSE} = \sum_{\text{klaster}}\sum_{\text{anggota}} \lVert x - c \rVert^2$.</p>
+
+    <h3 id="kmeans-contoh">Contoh video: 7 sampel, $k = 2$</h3>
+    <p>Data: S1(1; 1), S2(1,5; 2), S3(3; 4), S4(5; 7), S5(3,5; 5), S6(4,5; 5), S7(3,5; 4,5). Sentroid awal: S1 dan S4.</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead>
+          <tr><th rowspan="2">Sampel</th><th colspan="3">Iterasi 0 — sentroid S1(1; 1), S4(5; 7)</th><th colspan="3">Iterasi 1 — C1(1,83; 2,33), C2(4,13; 5,38)</th></tr>
+          <tr><th>ke K1</th><th>ke K2</th><th>Masuk</th><th>ke C1</th><th>ke C2</th><th>Masuk</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>S1</td><td>0,00</td><td>7,21</td><td>K1</td><td>1,57</td><td>5,38</td><td>K1</td></tr>
+          <tr><td>S2</td><td>1,12</td><td>6,10</td><td>K1</td><td>0,47</td><td>4,28</td><td>K1</td></tr>
+          <tr><td>S3</td><td>3,61</td><td>3,61</td><td class="hl">seri → K1</td><td>2,03</td><td>1,78</td><td class="hl">pindah ke K2</td></tr>
+          <tr><td>S4</td><td>7,21</td><td>0,00</td><td>K2</td><td>5,64</td><td>1,85</td><td>K2</td></tr>
+          <tr><td>S5</td><td>4,72</td><td>2,50</td><td>K2</td><td>3,14</td><td>0,73</td><td>K2</td></tr>
+          <tr><td>S6</td><td>5,32</td><td>2,06</td><td>K2</td><td>3,77</td><td>0,53</td><td>K2</td></tr>
+          <tr><td>S7</td><td>4,30</td><td>2,92</td><td>K2</td><td>2,73</td><td>1,08</td><td>K2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol class="steps">
+      <li>Iterasi 0: S3 berjarak sama ke kedua sentroid (3,61); dosen memilih K1 secara arbitrer → K1 = {S1, S2, S3}, K2 = {S4, S5, S6, S7}.</li>
+      <li>Sentroid baru: C1 = rata-rata {S1, S2, S3} = (1,83; 2,33); C2 = rata-rata {S4, …, S7} = (4,125; 5,375).</li>
+      <li>Iterasi 1: S3 lebih dekat ke C2 (1,78 &lt; 2,03) → pindah. Sentroid baru: C1 = (1,25; 1,5), C2 = (3,9; 5,1).</li>
+      <li>Iterasi 2: tidak ada yang pindah (S3 kini 1,42 ke C2 vs 3,05 ke C1) → <strong>selesai</strong>: K1 = {S1, S2}, K2 = {S3, S4, S5, S6, S7}, SSE = 8,525.</li>
+    </ol>
+
+    <h3 id="kmeans-awal">Sentroid awal sangat menentukan</h3>
+    <p>Contoh Sharma dengan $k = 3$, sentroid awal S1, S2, S3 (cara "k sampel pertama"): S4, S5, dan S6 semuanya paling dekat ke S3
+    (misalnya S6: 250 ke S3 &lt; 745 ke S2 &lt; 821 ke S1). Hasilnya {S1}, {S2}, {S3, S4, S5, S6} dengan sentroid K3 = (21,5; 17), dan iterasi berikutnya tidak mengubah apa-apa.</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Sentroid awal</th><th>Hasil akhir</th><th>SSE</th></tr></thead>
+        <tbody>
+          <tr><td>S1, S2, S3</td><td>{S1}, {S2}, {S3, S4, S5, S6}</td><td class="bad">183</td></tr>
+          <tr><td>S1, S3, S5</td><td>{S1, S2}, {S3, S4}, {S5, S6}</td><td class="opt">15</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>K-means hanya menjamin <strong>optimum lokal</strong> — mirip local search di Riset Operasi! Solusinya: coba beberapa sentroid awal,
+    atau pakai <strong>k-means++</strong> yang memilih sentroid awal saling berjauhan.</p>
+
+    <h3 id="kmeanspp">K-means++ (slide Python)</h3>
+    <ol class="steps">
+      <li>Pilih satu pusat secara acak (peluang sama) dari titik-titik data.</li>
+      <li>Untuk setiap titik $x$ yang belum terpilih, hitung $D(x)$ = jarak ke pusat terdekat yang sudah dipilih.</li>
+      <li>Pilih satu titik baru sebagai pusat secara acak dengan peluang <strong>sebanding $D(x)^2$</strong> — titik yang jauh lebih mungkin terpilih.</li>
+      <li>Ulangi langkah 2–3 sampai terpilih $k$ pusat.</li>
+      <li>Lanjutkan dengan k-means biasa.</li>
+    </ol>
+
+    <h2 id="jumlah">Menentukan jumlah klaster</h2>
+    <ul>
+      <li><strong>Hierarkis:</strong> lihat dendrogram — potong sebelum lompatan jarak yang besar. Ukuran bantu di video: <strong>RMSSTD</strong>,
+        <strong>semi-partial R²</strong>, <strong>R²</strong>, dan jarak antarklaster. Prinsipnya: menambah/menggabung klaster tidak boleh membuat homogenitas memburuk secara drastis.</li>
+      <li><strong>K-means:</strong> $k$ ditentukan di awal; coba beberapa nilai $k$ dan gambar SSE-nya (<em>metode siku/elbow</em>).</li>
+      <li><strong>Konteks:</strong> jumlah klaster harus bisa ditafsirkan dan berguna untuk keputusan.</li>
+    </ul>
+    <div class="fig">
+      <svg viewBox="0 0 520 220" role="img" aria-label="Grafik siku: SSE menurut jumlah klaster">
+        <path class="ln" d="M60 20 V190 H470"/>
+        <path d="M80 41.7 L200 155.9 L320 180 L440 184.8" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+        <circle class="nd-a" cx="80" cy="41.7" r="5"/><circle class="nd-g" cx="200" cy="155.9" r="8"/><circle class="nd-a" cx="320" cy="180" r="5"/><circle class="nd-a" cx="440" cy="184.8" r="5"/>
+        <text class="tx-s" x="92" y="40">37,07</text><text class="tx-s" x="210" y="148">8,53 ← siku</text><text class="tx-s" x="320" y="170" text-anchor="middle">2,50</text><text class="tx-s" x="440" y="175" text-anchor="middle">1,29</text>
+        <text class="tx-s" x="80" y="206" text-anchor="middle">k = 1</text><text class="tx-s" x="200" y="206" text-anchor="middle">k = 2</text><text class="tx-s" x="320" y="206" text-anchor="middle">k = 3</text><text class="tx-s" x="440" y="206" text-anchor="middle">k = 4</text>
+        <text class="tx-s" x="54" y="24" text-anchor="end">SSE</text>
+      </svg>
+      <div class="fig__cap"><b>Metode siku untuk 7 sampel video.</b> SSE turun drastis dari $k = 1$ ke $k = 2$, setelah itu penurunannya kecil.
+        Titik "siku" ($k = 2$) adalah kandidat jumlah klaster. SSE selalu turun bila $k$ ditambah (sampai 0 bila tiap objek jadi klaster sendiri), jadi jangan memilih SSE terkecil.</div>
+    </div>
+
+    <h2 id="validasi">Validasi dan profiling: langkah yang sering dilupakan</h2>
+    <div class="vs">
+      <div><h4>✅ Validasi</h4><ul>
+        <li>Apakah klaster <strong>stabil</strong>? Coba metode lain, sentroid awal lain, atau sebagian data</li>
+        <li>Apakah klaster <strong>relevan</strong> dan representatif untuk masalahnya?</li>
+        <li>Jangan hanya mengambil output software</li></ul></div>
+      <div><h4>🪪 Profiling</h4><ul>
+        <li>Gambarkan ciri tiap klaster (rata-rata tiap variabel per klaster)</li>
+        <li>Beri nama yang bermakna</li>
+        <li>Contoh bank (slide Python): K1 muda &amp; berpendapatan rendah; K2 usia menengah &amp; berpendapatan rendah; K3 lebih tua, berpendapatan dan berpendidikan tinggi</li></ul></div>
+    </div>
+
+    <h2 id="ringkasan">Ringkasan</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th></th><th>Hierarkis (agglomerative)</th><th>K-means</th></tr></thead>
+        <tbody>
+          <tr><td>Jumlah klaster</td><td>Dipilih setelahnya dari dendrogram</td><td>Ditentukan di awal ($k$)</td></tr>
+          <tr><td>Bisa pindah klaster?</td><td>Tidak — sekali digabung, tetap bersama</td><td>Ya, selama iterasi</td></tr>
+          <tr><td>Pilihan penting</td><td>Ukuran jarak dan metode linkage</td><td>$k$ dan sentroid awal</td></tr>
+          <tr><td>Cocok untuk</td><td>Data kecil–sedang, ingin melihat struktur bertingkat</td><td>Data besar (lebih cepat)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box--awas">
+      <div class="box__t">Kesalahan yang sering terjadi</div>
+      <ul style="margin-bottom:0">
+        <li>Lupa <strong>standardisasi</strong> variabel yang skalanya berbeda.</li>
+        <li>Lupa menghitung ulang sentroid setelah ada sampel yang pindah.</li>
+        <li>Tertukar single (terdekat) dan complete (terjauh).</li>
+        <li>Mengira klaster sama dengan analisis faktor (faktor mengelompokkan <em>variabel</em>).</li>
+        <li>Menganggap hasil k-means pasti terbaik — bisa terjebak optimum lokal.</li>
+      </ul>
+    </div>
+
+    <div class="cek">
+      <div class="cek__t">Cek pemahaman</div>
+      <p>(a) Dari matriks jarak kuadrat Sharma, berapa jarak klaster {S3, S4} ke S5 menurut single, complete, dan average linkage?
+      (b) Titik A(1; 1), B(2; 1), C(4; 3), D(5; 4) dikelompokkan dengan k-means, $k = 2$, sentroid awal A dan D. Apa hasilnya?</p>
+      <details class="solve">
+        <summary>Lihat jawaban</summary>
+        <div class="inner">
+          <p>(a) Jarak S3–S5 = 136 dan S4–S5 = 106. Single = 106, complete = 136, average = 121.</p>
+          <p style="margin-bottom:0">(b) B: 1,00 ke A vs 4,24 ke D → K1. C: 3,61 ke A vs 1,41 ke D → K2. Sentroid baru (1,5; 1) dan (4,5; 3,5);
+          dicek ulang tidak ada yang pindah. Hasil: <strong>{A, B}</strong> dan <strong>{C, D}</strong>.</p>
+        </div>
+      </details>
+    </div>
+
+    <nav class="pagenav" aria-label="Navigasi halaman">
+      <a href="ann.html"><span>Sebelumnya</span><b>← Jaringan saraf tiruan</b></a>
+      <a class="next" href="python.html"><span>Selanjutnya</span><b>Analitika dengan Python →</b></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer__in">
+    <div><h4>Riset Operasi</h4><ul>
+      <li><a href="transportasi.html">Masalah transportasi</a></li>
+      <li><a href="heuristik.html">Heuristik &amp; local search</a></li>
+      <li><a href="metaheuristik.html">Simulated annealing &amp; GA</a></li>
+    </ul></div>
+    <div><h4>Analitika Data</h4><ul>
+      <li><a href="klasifikasi.html">Klasifikasi &amp; prediksi</a></li>
+      <li><a href="pohon.html">Pohon keputusan</a></li>
+      <li><a href="ann.html">Jaringan saraf tiruan</a></li>
+      <li><a href="klaster.html">Analisis klaster</a></li>
+      <li><a href="python.html">Analitika dengan Python</a></li>
+    </ul></div>
+    <div><h4>Belajar</h4><ul>
+      <li><a href="latihan.html">Latihan soal &amp; pembahasan</a></li>
+      <li><a href="rumus.html">Ringkasan kilat &amp; koreksi slide</a></li>
+      <li><a href="index.html">Beranda &amp; peta materi</a></li>
+    </ul></div>
+  </div>
+  <div class="footer__bot">
+    <span>Rangkuman UAS · Riset Operasi &amp; Analitika Data</span>
+    <span>Angka contoh dihitung ulang dengan Python</span>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" type="button" aria-label="Kembali ke atas">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous" referrerpolicy="no-referrer" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+<script src="assets/app.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metaheuristik — Simulated Annealing dan Algoritma Genetika</title>
+<meta name="claude:search" content="Klasifikasi metaheuristik, simulated annealing, algoritma genetika (representasi, fitness, seleksi, crossover, mutasi), dan perbandingan hasil pada TSP 10 kota. Bagian dari situs rangkuman belajar UAS berbahasa Indonesia dengan penjelasan sederhana, analogi, contoh angka langkah demi langkah, dan latihan soal. Tampil sebagai artikel dengan daftar isi samping, kotak penjelasan berwarna, tabel, dan diagram.">
+<meta name="description" content="Klasifikasi metaheuristik, simulated annealing, algoritma genetika (representasi, fitness, seleksi, crossover, mutasi), dan perbandingan hasil pada TSP 10 kota.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d4ed8'/><path d='M27 70L50 29L73 63Z' stroke='white' stroke-width='7' fill='none' stroke-linejoin='round'/><circle cx='27' cy='70' r='9' fill='white'/><circle cx='50' cy='29' r='9' fill='white'/><circle cx='73' cy='63' r='9' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body class="c-po">
+<a class="skip" href="#content">Lompat ke konten</a>
+<div class="readbar" id="readbar"></div>
+
+<header class="topbar">
+  <div class="topbar__in">
+    <a class="brand" href="index.html">
+      <span class="brand__mark">UAS</span>
+      <span>Rangkuman UAS <span class="brand__sub">· Riset Operasi &amp; Analitika Data</span></span>
+    </a>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <a href="index.html">Beranda</a>
+      <a href="transportasi.html">Transportasi</a>
+      <a href="heuristik.html">Heuristik</a>
+      <a href="metaheuristik.html" aria-current="page">Metaheuristik</a>
+      <a href="klasifikasi.html">Klasifikasi</a>
+      <a href="pohon.html">Pohon</a>
+      <a href="ann.html">ANN</a>
+      <a href="klaster.html">Klaster</a>
+      <a href="python.html">Python</a>
+      <a href="latihan.html">Latihan</a>
+      <a href="rumus.html">Ringkasan</a>
+      <button class="iconbtn" id="themeToggle" type="button" aria-label="Ganti tema"></button>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+  <details class="toc__wrap" open>
+    <summary>Daftar isi halaman</summary>
+    <aside class="toc">
+      <div class="toc__title">Di halaman ini</div>
+      <nav id="toc" aria-label="Daftar isi"></nav>
+    </aside>
+  </details>
+
+  <main class="content" id="content">
+    <div class="phero">
+      <div class="phero__eyebrow">Riset Operasi · Metode Metaheuristik</div>
+      <h1>Metaheuristik: cara keluar dari jebakan optimum lokal</h1>
+      <p class="phero__lead">
+        Local search berhenti begitu tidak ada tetangga yang lebih baik — walau itu cuma bukit kecil.
+        Metaheuristik menambahkan <strong>keberanian terukur</strong>: kadang mau menerima langkah yang lebih
+        buruk (<em>simulated annealing</em>), atau mengawinkan banyak solusi sekaligus (<em>algoritma genetika</em>),
+        supaya bisa menjelajah lebih luas.
+      </p>
+      <div class="phero__meta">
+        <span class="chip"><strong>Klasifikasi</strong> &amp; taksonomi</span>
+        <span class="chip"><strong>SA</strong>: menerima yang lebih buruk dengan peluang</span>
+        <span class="chip"><strong>GA</strong>: seleksi, persilangan, mutasi</span>
+        <span class="chip">Perbandingan dengan optimum sejati</span>
+      </div>
+    </div>
+
+    <h2 id="apa">Apa itu metaheuristik?</h2>
+
+    <div class="q4">
+      <div><div class="q4__k" data-i="1">Apa itu?</div>
+        <p>Pendekatan optimisasi yang <strong>memperluas ruang pencarian</strong> dan meningkatkan peluang menemukan
+        solusi global yang lebih baik. Ia tidak hanya memperbaiki solusi yang ada, tetapi juga
+        <strong>menjelajah secara adaptif</strong> untuk keluar dari jebakan lokal.</p></div>
+      <div><div class="q4__k" data-i="2">Untuk apa?</div>
+        <p>Masalah yang sama dengan heuristik (TSP, VRP, penjadwalan, optimisasi fungsi rumit), tetapi ketika
+        kita ingin hasil yang <em>jauh lebih mendekati</em> optimum dalam waktu yang masih wajar.</p></div>
+      <div><div class="q4__k" data-i="3">Kenapa perlu?</div>
+        <p>Heuristik perbaikan seperti local search kemungkinan besar terjebak di <strong>optimum lokal</strong>.
+        Metaheuristik dilengkapi mekanisme untuk "turun bukit dulu" atau "melompat" ke daerah lain.</p></div>
+      <div><div class="q4__k" data-i="4">Bagaimana caranya?</div>
+        <p>Umumnya berbasis heuristik perbaikan + mekanisme eksplorasi global, memadukan unsur
+        <strong>pasti (deterministik)</strong> dan <strong>acak (probabilistik)</strong>.</p></div>
+    </div>
+
+    <div class="fig">
+      <svg viewBox="0 0 640 220" role="img" aria-label="Ilustrasi jebakan optimum lokal pada masalah maksimisasi">
+        <path class="ln" d="M20 190 C 60 190, 80 110, 130 110 S 200 175, 250 165 S 330 30, 390 30 S 470 160, 520 150 S 600 120, 625 140" stroke-width="2.4"/>
+        <circle class="nd-a" cx="60" cy="178" r="7"/><text class="tx-s" x="60" y="205" text-anchor="middle">solusi awal</text>
+        <circle class="nd-r" cx="130" cy="110" r="7"/><text class="tx" x="130" y="94" text-anchor="middle">local search berhenti</text>
+        <circle class="nd-g" cx="390" cy="30" r="7"/><text class="tx" x="390" y="16" text-anchor="middle" font-weight="700">tujuan sebenarnya</text>
+        <path d="M140 118 Q 200 200 255 160" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4"/>
+        <text class="tx-s" x="232" y="205" text-anchor="middle">metaheuristik berani "turun dulu"</text>
+      </svg>
+      <div class="fig__cap"><b>Jebakan optimum lokal (kasus maksimisasi).</b> Local search tak mau turun, jadi berhenti
+        di puncak pertama. Metaheuristik sesekali menerima langkah yang memburuk agar bisa menyeberangi lembah.</div>
+    </div>
+
+    <h3 id="ciri">Ciri-ciri umum (dari slide)</h3>
+    <ul>
+      <li>Umumnya <strong>berbasis heuristik perbaikan</strong>, tetapi dilengkapi mekanisme eksplorasi global.</li>
+      <li><strong>Tidak menjamin optimal global</strong>, tetapi memberi solusi berkualitas tinggi dalam waktu wajar.</li>
+      <li><strong>Fleksibel</strong>: bisa diterapkan pada berbagai jenis masalah.</li>
+      <li>Memadukan elemen <strong>deterministik dan probabilistik</strong>.</li>
+    </ul>
+
+    <h2 id="klasifikasi">Klasifikasi metaheuristik</h2>
+    <p>Ada tiga cara mengelompokkan, masing-masing menjawab satu pertanyaan:</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Pertanyaan</th><th>Pilihan A</th><th>Pilihan B</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Berapa solusi yang dipegang?</strong></td><td><strong>Solusi tunggal</strong> (trayektori): satu solusi diperbaiki terus</td><td><strong>Solusi majemuk</strong> (populasi): sekumpulan solusi sekaligus</td></tr>
+          <tr><td><strong>Ada unsur acak?</strong></td><td><strong>Deterministik</strong>: kondisi awal sama → hasil cenderung sama</td><td><strong>Probabilistik</strong>: ada unsur acak untuk menjaga keragaman dan menghindari jebakan lokal</td></tr>
+          <tr><td><strong>Bagaimana mulainya?</strong></td><td><strong>Konstruksi</strong>: membangun solusi bertahap dari awal</td><td><strong>Perbaikan</strong>: mulai dari solusi awal lalu diperbaiki</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="taksonomi">Taksonomi beberapa metode (slide)</h3>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th rowspan="2">Kelompok</th><th colspan="2">Deterministik</th><th colspan="2">Probabilistik</th></tr>
+          <tr><th>Konstruksi</th><th>Perbaikan</th><th>Konstruksi</th><th>Perbaikan</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Solusi tunggal</strong> (trayektori)</td><td>—</td><td>VND, TS, GLS</td><td>GRASP</td><td>MLS, <strong>SA</strong>, ILS, VNS, ALNS</td></tr>
+          <tr><td><strong>Populasi</strong> — berbasis evolusi</td><td>—</td><td>SS</td><td>—</td><td>ES, <strong>GA</strong>, DE, HS</td></tr>
+          <tr><td><strong>Populasi</strong> — berbasis kawanan (swarm)</td><td>—</td><td>—</td><td>ACO</td><td>PSO, FA, ABC, BAT, BOA, GWO</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.88rem;color:var(--ink-3)">SA = Simulated Annealing, TS = Tabu Search, GA = Genetic Algorithm,
+    ACO = Ant Colony Optimization, PSO = Particle Swarm Optimization, VNS = Variable Neighborhood Search,
+    ILS = Iterated Local Search, GRASP = Greedy Randomized Adaptive Search Procedure, DE = Differential Evolution.</p>
+    <div class="box box--tips">
+      <div class="box__t">Cara cepat mengingat posisi SA dan GA</div>
+      <p style="margin-bottom:0"><strong>SA</strong> = satu solusi + acak + perbaikan → <em>solusi tunggal, probabilistik, perbaikan</em>.
+      <strong>GA</strong> = banyak solusi (populasi) + acak + memperbaiki generasi → <em>populasi berbasis evolusi, probabilistik, perbaikan</em>.</p>
+    </div>
+
+    <h2 id="sa">Simulated Annealing (SA)</h2>
+
+    <div class="analogi">
+      <b>Asal-usul namanya: annealing logam.</b> Pandai besi memanaskan logam sampai sangat panas sehingga atom-atomnya
+      bebas bergerak, lalu <strong>mendinginkannya perlahan-lahan</strong>. Hasilnya struktur kristal yang rapi dan kuat.
+      Kalau didinginkan mendadak, atom "membeku" di posisi berantakan. SA meniru ini: di awal (panas) boleh
+      bergerak liar, makin lama (dingin) makin hati-hati.
+    </div>
+
+    <h3 id="sa-ide">Ide intinya: kadang terima yang lebih buruk</h3>
+    <p>Setiap iterasi, SA membuat satu tetangga acak. Kalau tetangga itu <strong>lebih baik</strong>, langsung diterima.
+    Kalau <strong>lebih buruk</strong> sebesar $\Delta$, tetangga itu tetap boleh diterima dengan peluang:</p>
+    <div class="box box--rumus">
+      <div class="box__t">Peluang penerimaan solusi yang lebih buruk</div>
+      $$P(\text{terima}) = e^{-\Delta/T} \qquad \Delta = \text{seberapa lebih buruk},\quad T = \text{suhu saat ini}$$
+      <p style="margin:.3rem 0 0">Bangkitkan bilangan acak $r$ antara 0 dan 1. <strong>Terima bila $r \le P$</strong>, tolak bila $r &gt; P$.</p>
+    </div>
+
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Suhu $T$</th><th>Lebih buruk 5 ($\Delta = 5$)</th><th>Lebih buruk 15 ($\Delta = 15$)</th><th>Artinya</th></tr></thead>
+        <tbody>
+          <tr><td>10 (panas)</td><td class="hl">0,6065</td><td>0,2231</td><td>Sering menerima yang lebih buruk → <strong>eksplorasi</strong></td></tr>
+          <tr><td>5</td><td>0,3679</td><td>0,0498</td><td>Mulai pilih-pilih</td></tr>
+          <tr><td>2</td><td>0,0821</td><td>0,0006</td><td>Jarang menerima</td></tr>
+          <tr><td>1 (dingin)</td><td>0,0067</td><td>≈ 0</td><td>Hampir hanya menerima yang lebih baik → <strong>eksploitasi</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="plain"><b>Dua aturan yang harus hafal:</b> (1) makin <em>panas</em>, makin mudah menerima yang buruk;
+    (2) makin <em>besar keburukannya</em> ($\Delta$), makin kecil peluang diterima. Keduanya terbaca langsung dari rumus $e^{-\Delta/T}$.</div>
+
+    <h3 id="sa-langkah">Langkah-langkah SA</h3>
+    <ol class="steps">
+      <li><strong>Siapkan solusi awal</strong> (di contoh: hasil NN, jarak 70). Jadikan <em>solusi saat ini</em> dan <em>solusi terbaik</em>. Tetapkan $T = T_0$.</li>
+      <li><strong>Bangkitkan tetangga acak</strong> dari solusi saat ini dengan sebuah operator (di contoh: <em>swap</em>), hitung $\Delta = L_{\text{baru}} - L_{\text{saat ini}}$.</li>
+      <li><strong>Putuskan diterima atau tidak</strong>: lebih baik → terima; lebih buruk → terima hanya bila $r \le e^{-\Delta/T}$.</li>
+      <li><strong>Catat solusi terbaik</strong> yang pernah ditemukan (solusi saat ini boleh memburuk, tetapi rekor terbaik disimpan).</li>
+      <li><strong>Ulangi langkah 2–4</strong> sebanyak <em>iterasi maksimum</em> pada suhu yang sama.</li>
+      <li><strong>Dinginkan</strong>: $T_{\text{baru}} = \alpha \times T$. Ulangi dari langkah 2 sampai $T &lt; T_{\text{akhir}}$.</li>
+    </ol>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Parameter di contoh slide</th><th>Nilai</th><th>Fungsinya</th></tr></thead>
+        <tbody>
+          <tr><td>Operator tetangga</td><td>Pertukaran (swap)</td><td>Cara membuat solusi baru</td></tr>
+          <tr><td>Suhu awal $T_0$</td><td>10</td><td>Seberapa "liar" di awal</td></tr>
+          <tr><td>Suhu akhir</td><td>1</td><td>Kriteria berhenti</td></tr>
+          <tr><td>Iterasi per level suhu</td><td>10</td><td>Berapa kali mencoba di tiap suhu</td></tr>
+          <tr><td>Tingkat pendinginan $\alpha$</td><td>0,9</td><td>Seberapa cepat mendingin</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Suhu berjalan $10 \to 9 \to 8{,}1 \to \dots \to 1{,}0942$ (= $10 \times 0{,}9^{21}$): ada <strong>22 level suhu × 10 iterasi
+    = 220 iterasi</strong>. Pendinginan berikutnya menghasilkan $0{,}9848 &lt; 1$ → berhenti.</p>
+
+    <h3 id="sa-jejak">Jejak lima iterasi pertama (T = 10)</h3>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Iter</th><th>Swap kota</th><th>Jarak baru</th><th>Dibanding saat ini</th><th>$P = e^{-\Delta/10}$</th><th>$r$</th><th>Keputusan</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>9 ↔ 4</td><td>85</td><td>70 → lebih buruk 15</td><td>0,2231</td><td>0,7305</td><td>tolak ($r &gt; P$)</td></tr>
+          <tr><td>2</td><td>9 ↔ 8</td><td>80</td><td>70 → lebih buruk 10</td><td>0,3679</td><td>0,7601</td><td>tolak</td></tr>
+          <tr><td>3</td><td>2 ↔ 5</td><td class="hl">54</td><td>lebih baik</td><td>—</td><td>—</td><td><strong>terima</strong>; rekor = 54</td></tr>
+          <tr><td>4</td><td>6 ↔ 8</td><td>59</td><td>54 → lebih buruk 5</td><td>0,6065</td><td>0,2225</td><td><strong>terima</strong> ($r \le P$); rekor tetap 54</td></tr>
+          <tr><td>5</td><td>3 ↔ 6</td><td>72</td><td>59 → lebih buruk 13</td><td>0,2725</td><td>0,3975</td><td>tolak</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Perhatikan iterasi 4: SA <strong>sengaja menerima rute yang lebih buruk</strong> (59) — inilah yang tidak akan pernah
+    dilakukan local search. Pada suhu 1,0942 di akhir, peluang menerima yang lebih buruk sudah ≈ 0,0000.</p>
+
+    <div class="box box--jawab">
+      <div class="box__t">Hasil akhir SA</div>
+      <div class="seq" style="margin:.2rem 0 .4rem"><span>0</span><span>9</span><span>8</span><span>4</span><span>1</span><span>3</span><span>5</span><span>2</span><span>6</span><span>7</span><span>0</span><em>jarak = 38</em></div>
+      <p style="margin-bottom:0">Dari 362.880 rute, hanya <strong>satu</strong> yang lebih pendek (37). SA mendapat <strong>peringkat 2</strong>
+      hanya dengan 220 percobaan. Karena ada unsur acak, menjalankan ulang bisa memberi hasil berbeda.</p>
+    </div>
+
+    <h2 id="ga">Algoritma Genetika (Genetic Algorithm, GA)</h2>
+
+    <div class="analogi">
+      <b>Analogi peternak juara.</b> Seorang peternak ingin ayam yang paling cepat besar. Ia memilih ayam-ayam terbaik
+      sebagai induk (<em>seleksi</em>), mengawinkannya sehingga anak mewarisi campuran sifat kedua induk
+      (<em>persilangan</em>), dan sesekali muncul sifat baru yang tak terduga (<em>mutasi</em>). Setelah banyak generasi,
+      ayamnya makin unggul. GA melakukan hal yang sama pada <strong>sekumpulan solusi</strong>.
+    </div>
+
+    <h3 id="ga-istilah">Kamus istilah GA</h3>
+    <div class="dl">
+      <div><b>Individu / kromosom</b><span>Satu calon solusi dalam bentuk kode (misalnya deretan 0/1 atau urutan kota).</span></div>
+      <div><b>Gen</b><span>Satu elemen kode (pada kode biner disebut <em>bit</em>).</span></div>
+      <div><b>Populasi</b><span>Kumpulan individu dalam satu generasi (di contoh: 10 individu).</span></div>
+      <div><b>Dekoding</b><span>Menerjemahkan kode menjadi solusi asli (misalnya bit → angka $x$).</span></div>
+      <div><b>Fitness</b><span>Nilai "kebugaran" = seberapa bagus solusi itu. Makin besar makin bagus.</span></div>
+      <div><b>Generasi</b><span>Satu putaran: seleksi → persilangan → mutasi → populasi baru.</span></div>
+    </div>
+
+    <h3 id="ga-langkah">Langkah-langkah GA (slide)</h3>
+    <ol class="steps">
+      <li><strong>Bangkitkan populasi awal</strong> secara acak.</li>
+      <li><strong>Dekoding</strong> tiap individu menjadi solusi asli dan hitung nilai fungsi tujuannya.</li>
+      <li><strong>Hitung nilai fitness</strong> tiap solusi.</li>
+      <li><strong>Catat solusi terbaik</strong> sampai generasi ini.</li>
+      <li><strong>Bentuk populasi baru</strong> lewat seleksi, persilangan, dan mutasi.</li>
+      <li><strong>Ulangi langkah 2–5</strong> sampai jumlah generasi maksimum.</li>
+    </ol>
+
+    <h3 id="ga-representasi">1 · Representasi dan dekoding</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Representasi</th><th>Bentuk</th><th>Cocok untuk</th><th>Contoh dekoding</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Biner</strong> (paling klasik)</td><td>Deretan 0/1</td><td>Bilangan bulat, ya/tidak</td><td><code>10100100</code> → $128 + 32 + 4 = 164$</td></tr>
+          <tr><td><strong>Biner → riil</strong></td><td>Banyak bit untuk satu angka</td><td>Bilangan kontinu</td><td>28 bit, $x = 0 + 200 \times \dfrac{\text{desimal}}{2^{28} - 1}$</td></tr>
+          <tr><td><strong>Permutasi</strong></td><td>Urutan angka, tiap angka sekali</td><td>TSP, penjadwalan</td><td><code>[9, 3, 6, …]</code> → rute 0 → 9 → 3 → 6 → … → 0</td></tr>
+          <tr><td><strong>Bilangan riil</strong></td><td>Langsung angka desimal</td><td>Fungsi kontinu (lebih efisien dari biner)</td><td>Individu = 125,4956</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="plain"><b>Kenapa representasi penting?</b> Bentuk kode menentukan operator persilangan dan mutasi yang boleh dipakai.
+    Salah pilih representasi → anak-anaknya bisa jadi solusi yang tidak sah.</div>
+
+    <h3 id="ga-fitness">2 · Fitness</h3>
+    <div class="box box--rumus">
+      <div class="box__t">Tiga bentuk fungsi fitness</div>
+      $$\text{maksimisasi: } g(x) = f(x) \qquad \text{minimisasi: } g(x) = \frac{1}{f(x)} \qquad \text{normalisasi: } g(x) + c \;\;(\text{agar } &gt; 0)$$
+    </div>
+    <p><strong>Contoh numerik (slide):</strong> maksimumkan $f(x) = \sin(x/4) + \cos(\pi x/8)$ dengan $0 \le x \le 200$ bulat,
+    kode biner 8 bit. Karena 8 bit bisa memberi angka sampai 255, solusi dengan $x &gt; 200$ <strong>tak layak</strong>
+    dan diberi <strong>penalti −100</strong>. Fitness $= f(x) + 1000$ supaya positif.</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Individu</th><th>$x$</th><th>$f(x)$ (dengan penalti)</th><th>Fitness</th></tr></thead>
+        <tbody>
+          <tr><td><code>10100100</code></td><td>164</td><td>−0,1586</td><td>999,8414</td></tr>
+          <tr><td><code>01110011</code></td><td>115</td><td>−0,0752</td><td>999,9248</td></tr>
+          <tr><td><code>11001111</code></td><td>207 (tak layak)</td><td>$1{,}9202 - 100 = -98{,}0798$</td><td>901,9202</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Lihat baris terakhir: nilai asli $f(207) = 1{,}92$ sebenarnya tinggi, tetapi <strong>penalti membuatnya kalah</strong>.
+    Untuk TSP (minimisasi), fitness $= 1/\text{jarak}$: rute 83 → fitness 0,0120; rute 121 → 0,0083.</p>
+
+    <h3 id="ga-seleksi">3 · Seleksi induk</h3>
+    <div class="vs">
+      <div><h4>🎡 Roda rolet</h4><ul>
+        <li>Tiap individu mendapat "potongan roda" sebanding fitness-nya: $p_i = g_i / \sum g$</li>
+        <li>Susun peluang kumulatif, bangkitkan angka acak, lihat jatuh di potongan siapa</li>
+        <li>Contoh slide: acak 0,4524 jatuh di antara 0,4446–0,5557 → <strong>individu 5</strong> terpilih</li>
+        <li>Butuh fitness positif (makanya ada normalisasi $+c$)</li></ul></div>
+      <div><h4>🏆 Turnamen</h4><ul>
+        <li>Ambil acak beberapa individu (misalnya 3), yang fitness-nya terbaik menang jadi induk</li>
+        <li>Lebih sederhana, <strong>tidak perlu normalisasi</strong></li>
+        <li>Tekanan seleksi diatur lewat ukuran turnamen: makin besar, makin kuat</li></ul></div>
+    </div>
+    <div class="box box--awas">
+      <div class="box__t">Efek samping konstanta +1000</div>
+      <p style="margin-bottom:0">Karena semua fitness ≈ 1000, peluang terpilih di roda rolet hampir sama untuk semua individu
+      (slide: ≈ 0,111 masing-masing). Artinya <strong>tekanan seleksinya lemah</strong> — individu bagus hampir tidak lebih
+      diuntungkan. Ini salah satu alasan seleksi turnamen sering lebih disukai.</p>
+    </div>
+
+    <h3 id="ga-crossover">4 · Persilangan (crossover)</h3>
+    <p>Dua induk "kawin" dan mewariskan gen ke dua anak. Terjadi atau tidaknya diatur <strong>tingkat persilangan</strong>
+    yang biasanya besar (0,7–0,8). Kalau tidak terjadi, anak = salinan induk.</p>
+
+    <h4>Untuk kode biner</h4>
+    <ul>
+      <li><strong>Satu titik</strong>: potong di satu titik acak; anak 1 = kepala induk 1 + ekor induk 2 (anak 2 sebaliknya).</li>
+      <li><strong>Dua titik</strong>: dua titik potong, bagian tengah ditukar — variasi lebih banyak.</li>
+      <li><strong>Seragam (uniform)</strong>: tiap gen dipilih acak dari induk 1 atau induk 2.</li>
+    </ul>
+    <div class="seq"><b class="lab">Induk 1</b><span class="b">1</span><span class="b">0</span><span class="b">1</span><em>|</em><span class="b">0</span><span class="b">0</span><span class="b">1</span><span class="b">0</span><span class="b">0</span></div>
+    <div class="seq"><b class="lab">Induk 2</b><span class="g">0</span><span class="g">1</span><span class="g">1</span><em>|</em><span class="g">1</span><span class="g">0</span><span class="g">0</span><span class="g">1</span><span class="g">1</span></div>
+    <div class="seq"><b class="lab">Anak 1</b><span class="b">1</span><span class="b">0</span><span class="b">1</span><em>|</em><span class="g">1</span><span class="g">0</span><span class="g">0</span><span class="g">1</span><span class="g">1</span><em>kepala induk 1 + ekor induk 2</em></div>
+
+    <h4>Untuk permutasi (TSP) — perlu operator khusus</h4>
+    <div class="plain"><b>Kenapa tidak pakai satu titik saja?</b> Kepala [9, 3, 6] dari induk 1 digabung ekor induk 2 bisa
+    membuat kota muncul dua kali dan kota lain hilang — rute jadi tidak sah. Maka dipakai operator yang menjaga
+    setiap kota muncul tepat sekali.</div>
+    <p>Induk dari slide: induk 1 = <code>[9, 3, 6, 7, 4, 2, 1, 8, 5]</code>, induk 2 = <code>[4, 8, 5, 7, 9, 3, 2, 6, 1]</code>.</p>
+    <ul>
+      <li><strong>Berbasis posisi (position-based)</strong>: salin gen induk 1 pada posisi terpilih (di slide: indeks 0, 2, 3, 4, 5, 6),
+        lalu isi posisi kosong dengan gen induk 2 yang belum ada, sesuai urutan kemunculannya.
+        Anak 1 = <code>[9, <b>8</b>, 6, 7, 4, 2, 1, <b>5</b>, <b>3</b>]</code>.</li>
+      <li><strong>Pemetaan parsial (PMX)</strong>: salin segmen induk 1 di antara dua titik potong (indeks 1–5: [3, 6, 7, 4, 2]),
+        buat peta pasangan gen segmen induk 1 ↔ induk 2 ({3↔8, 6↔5, 7↔7, 4↔9, 2↔3}), lalu isi sisanya dari induk 2;
+        bila gen sudah ada, ganti lewat peta sampai ketemu yang belum ada. Anak 1 = <code>[9, 3, 6, 7, 4, 2, 8, 5, 1]</code>.</li>
+    </ul>
+
+    <h4>Untuk bilangan riil</h4>
+    <div class="box box--rumus">
+      <div class="box__t">Persilangan riil</div>
+      <p style="margin:0 0 .3rem"><strong>Aritmatik</strong> ($\alpha$ acak antara 0 dan 1):</p>
+      $$c_1 = \alpha p_1 + (1-\alpha)p_2 \qquad c_2 = (1-\alpha)p_1 + \alpha p_2$$
+      <p style="margin:.2rem 0 .3rem">Contoh slide: $p_1 = 125{,}4956$, $p_2 = 157{,}6016$, $\alpha = 0{,}4066$ → $c_1 \approx 144{,}55$, $c_2 \approx 138{,}55$.</p>
+      <p style="margin:0 0 .3rem"><strong>Campuran (blend)</strong>: anak diambil dari interval yang <em>diperluas</em> di sekitar kedua induk,
+        $[\min - \alpha d,\ \max + \alpha d]$ dengan $d$ = selisih kedua induk.</p>
+      <p style="margin:0 0 .3rem"><strong>Biner tersimulasi (SBX)</strong>, yang paling populer untuk bilangan riil — meniru persilangan satu titik:</p>
+      $$c_{1,2} = 0{,}5\left[(1 \pm \beta)p_1 + (1 \mp \beta)p_2\right],\quad
+        \beta = \begin{cases} (2u)^{1/(\eta+1)} & u \le 0{,}5 \\ \left(\dfrac{1}{2(1-u)}\right)^{1/(\eta+1)} & u &gt; 0{,}5 \end{cases}$$
+      <p style="margin:0">$u$ = bilangan acak, $\eta$ = indeks distribusi persilangan.</p>
+    </div>
+
+    <h3 id="ga-mutasi">5 · Mutasi</h3>
+    <p>Mengubah satu atau beberapa gen secara acak, dengan <strong>tingkat mutasi kecil</strong> (misalnya 0,1).
+    Gunanya <strong>menjaga keragaman</strong> populasi dan mencegah GA terjebak di solusi lokal.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Representasi</th><th>Operator mutasi</th><th>Cara kerja</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="2">Biner</td><td>Pembalikan bit (bit flip)</td><td>Pilih satu bit acak, balik 0 ↔ 1</td></tr>
+          <tr><td>Seragam</td><td>Tiap bit punya peluang sama untuk dibalik (bisa lebih dari satu)</td></tr>
+          <tr><td rowspan="3">Permutasi</td><td>Pertukaran (swap)</td><td>Tukar dua gen acak — tidak ada gen hilang/ganda</td></tr>
+          <tr><td>Penyisipan (insertion)</td><td>Cabut satu gen, sisipkan di posisi lain</td></tr>
+          <tr><td>Pembalikan (inversion)</td><td>Balik urutan gen di satu segmen</td></tr>
+          <tr><td rowspan="3">Riil</td><td>Seragam</td><td>Ganti dengan angka acak dari [min, max] (contoh: 61,6570 → 162,8077)</td></tr>
+          <tr><td>Gaussian</td><td>$x' = x + N(0, \sigma)$; contoh $\sigma = 2$: 32,4747 + (−1,0830) = 31,3917</td></tr>
+          <tr><td>Polinomial</td><td>Perubahan kecil berdasarkan indeks distribusi mutasi</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="plain"><b>Persilangan vs mutasi dalam satu kalimat:</b> persilangan <em>mengombinasikan</em> sifat baik yang sudah
+    ada (eksploitasi), mutasi <em>memunculkan</em> sifat baru (eksplorasi). Itu sebabnya tingkat persilangan besar dan
+    tingkat mutasi kecil.</div>
+
+    <h3 id="ga-hasil">6 · Parameter dan hasil di slide</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th></th><th>Kasus numerik $f(x)$</th><th>Kasus TSP 10 kota</th></tr></thead>
+        <tbody>
+          <tr><td>Representasi</td><td>Biner 8 bit</td><td>Permutasi</td></tr>
+          <tr><td>Seleksi</td><td>Roda rolet</td><td>Roda rolet</td></tr>
+          <tr><td>Persilangan</td><td>Satu titik</td><td>Berbasis posisi</td></tr>
+          <tr><td>Mutasi</td><td>Pembalikan bit</td><td>Pertukaran</td></tr>
+          <tr><td>Populasi · $p_c$ · $p_m$ · generasi</td><td colspan="2" style="text-align:center">10 · 0,8 · 0,1 · 100</td></tr>
+          <tr><td><strong>Hasil terbaik</strong></td><td><strong>$x = 32$, $f = 1{,}9894$</strong> (memang optimum: $\sin 8 + \cos 4\pi$)</td><td><strong>Jarak 56</strong>: rute 0-9-1-3-2-6-4-8-5-7-0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="perbandingan">Perbandingan semua metode pada TSP 10 kota</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Metode</th><th>Jenis</th><th class="num">Jarak</th><th class="num">Peringkat dari 362.880</th></tr></thead>
+        <tbody>
+          <tr><td>Nearest Neighbor</td><td>Heuristik konstruksi</td><td class="num bad">70</td><td class="num">12.084</td></tr>
+          <tr><td>GA (100 generasi)</td><td>Metaheuristik populasi</td><td class="num">56</td><td class="num">1.238</td></tr>
+          <tr><td>Local search, perbaikan pertama</td><td>Heuristik perbaikan</td><td class="num">51</td><td class="num">424</td></tr>
+          <tr><td>Local search, perbaikan terbaik</td><td>Heuristik perbaikan</td><td class="num">39</td><td class="num">7</td></tr>
+          <tr><td>Simulated annealing</td><td>Metaheuristik tunggal</td><td class="num opt">38</td><td class="num">2</td></tr>
+          <tr><td><em>Optimum sejati</em> (cek semua rute)</td><td>Enumerasi lengkap</td><td class="num opt">37</td><td class="num">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box--inti">
+      <div class="box__t">Cara membaca tabel ini dengan benar</div>
+      <ol style="margin-bottom:0">
+        <li><strong>Ini satu kali jalan.</strong> SA dan GA memakai bilangan acak; dijalankan ulang, hasilnya bisa lain.</li>
+        <li><strong>GA "kalah" bukan karena GA buruk</strong>, tetapi parameternya kecil (populasi 10, 100 generasi) dan tidak disetel.</li>
+        <li><strong>Untuk 10 kota, cek semua rute masih mungkin</strong> (± 0,4 detik). Heuristik dan metaheuristik baru benar-benar
+          berjasa untuk puluhan kota ke atas, ketika enumerasi lengkap mustahil.</li>
+        <li><strong>Pola umum:</strong> konstruksi → cepat tetapi kasar; perbaikan → lebih baik tetapi bisa terjebak;
+          metaheuristik → paling mendekati optimum dengan biaya komputasi lebih besar.</li>
+      </ol>
+    </div>
+
+    <h2 id="ringkasan">Ringkasan</h2>
+    <div class="vs">
+      <div><h4>Simulated Annealing</h4><ul>
+        <li>Solusi tunggal, probabilistik, perbaikan</li>
+        <li>Terima yang lebih buruk dengan $P = e^{-\Delta/T}$</li>
+        <li>Suhu turun: $T \leftarrow \alpha T$</li>
+        <li>Panas = eksplorasi, dingin = eksploitasi</li>
+        <li>Parameter: $T_0$, $T_{\text{akhir}}$, iterasi per suhu, $\alpha$, operator</li></ul></div>
+      <div><h4>Algoritma Genetika</h4><ul>
+        <li>Populasi, probabilistik, berbasis evolusi</li>
+        <li>Representasi → dekoding → fitness</li>
+        <li>Seleksi (rolet/turnamen) → persilangan → mutasi</li>
+        <li>$p_c$ besar (0,7–0,8), $p_m$ kecil (≈ 0,1)</li>
+        <li>Permutasi butuh crossover khusus (posisi, PMX)</li></ul></div>
+    </div>
+
+    <div class="box box--awas">
+      <div class="box__t">Jebakan yang sering muncul di soal</div>
+      <ul style="margin-bottom:0">
+        <li>Membandingkan $r$ dengan $P$ terbalik — <strong>terima bila $r \le P$</strong>.</li>
+        <li>Lupa bahwa $\Delta$ dihitung terhadap <em>solusi saat ini</em>, bukan terhadap rekor terbaik.</li>
+        <li>Memakai fitness = jarak untuk masalah minimisasi — harus dibalik, misalnya $1/\text{jarak}$.</li>
+        <li>Memakai crossover satu titik untuk rute TSP — menghasilkan kota ganda.</li>
+      </ul>
+    </div>
+
+    <div class="cek">
+      <div class="cek__t">Cek pemahaman</div>
+      <p>Pada suhu $T = 4$, solusi saat ini berjarak 50 dan tetangga acaknya berjarak 58. Bilangan acak $r = 0{,}10$.
+      Diterima atau tidak?</p>
+      <details class="solve">
+        <summary>Lihat jawaban</summary>
+        <div class="inner">
+          <p style="margin-bottom:0">$\Delta = 58 - 50 = 8$, $P = e^{-8/4} = e^{-2} = 0{,}1353$. Karena $r = 0{,}10 \le 0{,}1353$,
+          tetangga <strong>diterima</strong> walaupun lebih buruk. Rekor terbaik tetap 50 (atau yang lebih kecil sebelumnya).</p>
+        </div>
+      </details>
+    </div>
+
+    <nav class="pagenav" aria-label="Navigasi halaman">
+      <a href="heuristik.html"><span>Sebelumnya</span><b>← Heuristik</b></a>
+      <a class="next" href="klasifikasi.html"><span>Selanjutnya</span><b>Klasifikasi &amp; prediksi →</b></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer__in">
+    <div><h4>Riset Operasi</h4><ul>
+      <li><a href="transportasi.html">Masalah transportasi</a></li>
+      <li><a href="heuristik.html">Heuristik &amp; local search</a></li>
+      <li><a href="metaheuristik.html">Simulated annealing &amp; GA</a></li>
+    </ul></div>
+    <div><h4>Analitika Data</h4><ul>
+      <li><a href="klasifikasi.html">Klasifikasi &amp; prediksi</a></li>
+      <li><a href="pohon.html">Pohon keputusan</a></li>
+      <li><a href="ann.html">Jaringan saraf tiruan</a></li>
+      <li><a href="klaster.html">Analisis klaster</a></li>
+      <li><a href="python.html">Analitika dengan Python</a></li>
+    </ul></div>
+    <div><h4>Belajar</h4><ul>
+      <li><a href="latihan.html">Latihan soal &amp; pembahasan</a></li>
+      <li><a href="rumus.html">Ringkasan kilat &amp; koreksi slide</a></li>
+      <li><a href="index.html">Beranda &amp; peta materi</a></li>
+    </ul></div>
+  </div>
+  <div class="footer__bot">
+    <span>Rangkuman UAS · Riset Operasi &amp; Analitika Data</span>
+    <span>Angka contoh dihitung ulang dengan Python</span>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" type="button" aria-label="Kembali ke atas">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous" referrerpolicy="no-referrer" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+<script src="assets/app.js?v=2"></script>
+</body>
+</html>

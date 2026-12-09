@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analitika Data dengan Python</title>
+<meta name="claude:search" content="Membaca kode dan output Python untuk regresi logistik, pohon keputusan, dan k-means: alur kerja, confusion matrix, dan profil klaster. Bagian dari situs rangkuman belajar UAS berbahasa Indonesia dengan penjelasan sederhana, analogi, contoh angka langkah demi langkah, dan latihan soal. Tampil sebagai artikel dengan daftar isi samping, kotak penjelasan berwarna, tabel, dan diagram.">
+<meta name="description" content="Membaca kode dan output Python untuk regresi logistik, pohon keputusan, dan k-means: alur kerja, confusion matrix, dan profil klaster.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d4ed8'/><path d='M27 70L50 29L73 63Z' stroke='white' stroke-width='7' fill='none' stroke-linejoin='round'/><circle cx='27' cy='70' r='9' fill='white'/><circle cx='50' cy='29' r='9' fill='white'/><circle cx='73' cy='63' r='9' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body class="c-ad">
+<a class="skip" href="#content">Lompat ke konten</a>
+<div class="readbar" id="readbar"></div>
+
+<header class="topbar">
+  <div class="topbar__in">
+    <a class="brand" href="index.html">
+      <span class="brand__mark">UAS</span>
+      <span>Rangkuman UAS <span class="brand__sub">· Riset Operasi &amp; Analitika Data</span></span>
+    </a>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <a href="index.html">Beranda</a>
+      <a href="transportasi.html">Transportasi</a>
+      <a href="heuristik.html">Heuristik</a>
+      <a href="metaheuristik.html">Metaheuristik</a>
+      <a href="klasifikasi.html">Klasifikasi</a>
+      <a href="pohon.html">Pohon</a>
+      <a href="ann.html">ANN</a>
+      <a href="klaster.html">Klaster</a>
+      <a href="python.html" aria-current="page">Python</a>
+      <a href="latihan.html">Latihan</a>
+      <a href="rumus.html">Ringkasan</a>
+      <button class="iconbtn" id="themeToggle" type="button" aria-label="Ganti tema"></button>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+  <details class="toc__wrap" open>
+    <summary>Daftar isi halaman</summary>
+    <aside class="toc">
+      <div class="toc__title">Di halaman ini</div>
+      <nav id="toc" aria-label="Daftar isi"></nav>
+    </aside>
+  </details>
+
+  <main class="content" id="content">
+    <div class="phero">
+      <div class="phero__eyebrow">Analitika Data · Minggu 12 · Python</div>
+      <h1>Analitika data dengan Python: tiga kasus dari slide</h1>
+      <p class="phero__lead">
+        Slide minggu 12 mempraktikkan metode yang sudah dipelajari dengan Python: <strong>regresi logistik</strong> (penerimaan mahasiswa),
+        <strong>pohon keputusan</strong> (diabetes), dan <strong>k-means</strong> (segmentasi nasabah bank). Yang penting untuk ujian bukan
+        menghafal kode, melainkan <em>alur kerjanya</em> dan <em>cara membaca hasilnya</em>.
+      </p>
+      <div class="phero__meta">
+        <span class="chip">Alur kerja analitika</span>
+        <span class="chip">Logit · akurasi 80%</span>
+        <span class="chip">Decision tree · 77,06%</span>
+        <span class="chip">K-means · 3 segmen</span>
+      </div>
+    </div>
+
+    <h2 id="alur">Alur kerja yang sama untuk semua kasus</h2>
+    <div class="flow">
+      <span class="step">Muat data</span><span class="arr">→</span>
+      <span class="step">Eksplorasi (grafik, distribusi)</span><span class="arr">→</span>
+      <span class="step">Bersihkan &amp; siapkan</span><span class="arr">→</span>
+      <span class="step">Bagi training/test*</span><span class="arr">→</span>
+      <span class="step">Latih model</span><span class="arr">→</span>
+      <span class="step">Evaluasi</span><span class="arr">→</span>
+      <span class="step hi">Tafsirkan &amp; pakai</span>
+    </div>
+    <p style="font-size:.88rem;color:var(--ink-3)">* Hanya untuk model supervised (logit, pohon). K-means tidak punya target, jadi tidak ada akurasi; evaluasinya lewat profil dan kebermaknaan klaster.</p>
+
+    <h2 id="logit">Kasus 1 · Regresi logistik: siapa yang diterima?</h2>
+    <div class="dl">
+      <div><b>Masalah</b><span>Data historis penerimaan mahasiswa di kampus ternama (40 pelamar).</span></div>
+      <div><b>Variabel independen</b><span>Skor GMAT, IPK, durasi pengalaman kerja (tahun).</span></div>
+      <div><b>Variabel dependen</b><span>Status penerimaan: 1 = diterima, 0 = tidak.</span></div>
+    </div>
+    <div class="out">
+      <div class="out__t">Contoh kode (gaya scikit-learn; ilustrasi alur, bukan salinan slide)</div>
+<pre>from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, accuracy_score
+
+X = df[["gmat", "ipk", "pengalaman"]]      # input
+y = df["diterima"]                          # target
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25)
+
+model = LogisticRegression().fit(X_train, y_train)
+y_pred = model.predict(X_test)
+print(model.intercept_, model.coef_)        # b0 dan b1..b3
+print(confusion_matrix(y_test, y_pred))
+print(accuracy_score(y_test, y_pred))       # proporsi tebakan benar</pre>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Output di slide</th><th>Nilai</th><th>Cara membacanya</th></tr></thead>
+        <tbody>
+          <tr><td>$b_0$ (intercept)</td><td>−31,988</td><td>Titik awal $z$ bila semua variabel nol (tidak bermakna praktis sendiri)</td></tr>
+          <tr><td>$b_1$ GMAT</td><td>0,037</td><td>Tiap +1 poin GMAT, odds diterima ×1,038</td></tr>
+          <tr><td>$b_2$ IPK</td><td>0,721</td><td>Tiap +1 IPK, odds ×2,056</td></tr>
+          <tr><td>$b_3$ Pengalaman</td><td>1,291</td><td>Tiap +1 tahun, odds ×3,636</td></tr>
+          <tr><td>Akurasi</td><td>80%</td><td>8 dari 10 data test ditebak benar (TP 4, TN 4, FP 1, FN 1)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Perhitungan lengkap, tabel data test, dan confusion matrix-nya ada di <a href="klasifikasi.html#logit-contoh">halaman Klasifikasi</a>.
+    Model lalu dipakai untuk 5 pelamar baru dengan prediksi 0, 1, 1, 0, 1.</p>
+    <div class="box box--tips">
+      <div class="box__t">Membaca dua kesalahan model ini</div>
+      <p style="margin-bottom:0">Pelamar no. 20 (GMAT 620, IPK 3,3, pengalaman 2) sebenarnya diterima tetapi ditebak ditolak → <strong>false negative</strong>.
+      Pelamar no. 4 (GMAT 680, IPK 3,9, pengalaman 4) sebenarnya ditolak tetapi ditebak diterima → <strong>false positive</strong>.
+      Model "terkecoh" oleh IPK 3,9 yang tinggi — ada faktor lain di luar tiga variabel yang ikut menentukan.</p>
+    </div>
+
+    <h2 id="tree">Kasus 2 · Pohon keputusan: siapa yang berisiko diabetes?</h2>
+    <div class="dl">
+      <div><b>Fitur (8)</b><span>Jumlah kehamilan, gula darah (glukosa), tekanan darah diastolik, ketebalan kulit, insulin, BMI, <em>pedigree</em> (riwayat keturunan), umur.</span></div>
+      <div><b>Target</b><span>Terkena diabetes (1) atau tidak (0).</span></div>
+      <div><b>Model</b><span>Pohon keputusan dengan kedalaman maksimum 3.</span></div>
+      <div><b>Hasil</b><span>Akurasi <strong>77,06%</strong> di data test.</span></div>
+    </div>
+    <div class="out">
+      <div class="out__t">Contoh kode (ilustrasi)</div>
+<pre>from sklearn.tree import DecisionTreeClassifier, plot_tree
+
+model = DecisionTreeClassifier(criterion="entropy", max_depth=3)
+model.fit(X_train, y_train)
+print(accuracy_score(y_test, model.predict(X_test)))
+plot_tree(model, feature_names=X.columns)   # gambar pohonnya</pre>
+    </div>
+    <div class="box box--inti">
+      <div class="box__t">Hal-hal yang perlu dipahami</div>
+      <ul style="margin-bottom:0">
+        <li><strong>Kenapa kedalaman dibatasi 3?</strong> Ini <em>pre-pruning</em>: mencegah pohon tumbuh terlalu rumit dan overfitting, sekaligus membuatnya mudah dibaca.</li>
+        <li><strong>Perhatikan data:</strong> beberapa baris punya insulin, ketebalan kulit, bahkan tekanan darah atau BMI bernilai 0 — mustahil secara medis.
+          Itu sebenarnya data yang <em>hilang</em> tetapi dicatat sebagai 0, dan perlu ditangani sebelum pemodelan.</li>
+        <li><strong>Akurasi 77% artinya</strong> sekitar 23 dari 100 pasien ditebak salah. Untuk diagnosis, lihat juga jenis salahnya: menebak "sehat" untuk pasien diabetes (FN) jauh lebih berbahaya.</li>
+        <li>Model kemudian dipakai untuk menebak pasien baru; secara intuitif pasien dengan glukosa sangat tinggi (200–210) paling berisiko.</li>
+      </ul>
+    </div>
+
+    <h2 id="kmeans">Kasus 3 · K-means: segmentasi nasabah bank</h2>
+    <div class="dl">
+      <div><b>Variabel (8)</b><span>Umur, pendidikan, lama bekerja, pendapatan, utang kartu kredit, utang lain, status <em>defaulted</em>, rasio utang terhadap pendapatan.</span></div>
+      <div><b>Eksplorasi</b><span>Distribusi umur, distribusi pendidikan, proporsi default, grafik umur vs pendapatan.</span></div>
+    </div>
+    <ol class="steps">
+      <li><strong>Bersihkan kolom:</strong> hapus kolom pertama tanpa judul; <em>Customer ID</em> tidak dipakai sebagai variabel (hanya label, bukan ciri).</li>
+      <li><strong>Kenali jenis data:</strong> pendidikan dan defaulted kategorik; sisanya sebagian besar diskrit/numerik.</li>
+      <li><strong>Tangani nilai kosong:</strong> ganti NA dengan nol memakai fungsi <code>nan_to_num</code> (k-means tidak bisa menghitung jarak dengan nilai kosong).</li>
+      <li><strong>Normalisasi 8 variabel</strong> agar pendapatan (ribuan) tidak mendominasi umur atau rasio utang.</li>
+      <li><strong>Jalankan k-means</strong> dengan jumlah klaster 3 dan pemilihan sentroid awal <strong>k-means++</strong>.</li>
+      <li><strong>Buat profil</strong> tiap klaster.</li>
+    </ol>
+    <div class="out">
+      <div class="out__t">Contoh kode (ilustrasi)</div>
+<pre>import numpy as np
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+X = np.nan_to_num(df.drop(columns=["Customer Id"]).values)   # NA -&gt; 0
+X = StandardScaler().fit_transform(X)                        # normalisasi
+km = KMeans(n_clusters=3, init="k-means++", n_init=10).fit(X)
+df["klaster"] = km.labels_
+print(df.groupby("klaster").mean())                          # bahan profiling</pre>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Klaster</th><th>Profil di slide</th><th>Contoh pemakaian</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Muda, pendapatan rendah</td><td>Produk tabungan/kartu pemula</td></tr>
+          <tr><td>2</td><td>Usia menengah, pendapatan rendah</td><td>Pantau risiko utang, edukasi keuangan</td></tr>
+          <tr><td>3</td><td>Usia lebih tua, pendapatan tinggi, pendidikan tinggi</td><td>Produk investasi/premium</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box--awas">
+      <div class="box__t">Catatan kritis (bagus untuk jawaban esai)</div>
+      <ul style="margin-bottom:0">
+        <li>Mengganti NA dengan 0 itu praktis, tetapi bisa <strong>menyesatkan</strong> (pendapatan 0 berbeda dengan "tidak diketahui"). Alternatif: isi dengan rata-rata/median.</li>
+        <li>K-means mengandalkan jarak, jadi variabel <strong>kategorik</strong> (pendidikan, defaulted) sebenarnya kurang cocok bila diperlakukan sebagai angka biasa.</li>
+        <li>Label klaster (1, 2, 3) hanyalah nomor; maknanya baru muncul setelah profil ditafsirkan manusia dan divalidasi kegunaannya.</li>
+      </ul>
+    </div>
+
+    <h2 id="baca">Cara membaca output: rangkuman</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Model</th><th>Output utama</th><th>Pertanyaan yang dijawab</th></tr></thead>
+        <tbody>
+          <tr><td>Regresi logistik</td><td>Koefisien, odds ratio, peluang, confusion matrix, akurasi</td><td>Variabel mana yang menaikkan peluang? Seberapa sering model benar?</td></tr>
+          <tr><td>Pohon keputusan</td><td>Gambar pohon (aturan jika–maka), akurasi</td><td>Aturan apa yang memisahkan kelas? Fitur mana yang paling penting (paling atas)?</td></tr>
+          <tr><td>K-means</td><td>Label klaster tiap objek, sentroid/rata-rata per klaster</td><td>Ada berapa kelompok, dan apa ciri masing-masing?</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cek">
+      <div class="cek__t">Cek pemahaman</div>
+      <p>(a) Mengapa <em>Customer ID</em> dibuang sebelum k-means, sedangkan pendapatan dinormalisasi?
+      (b) Mengapa kasus k-means tidak melaporkan akurasi seperti dua kasus lainnya?</p>
+      <details class="solve">
+        <summary>Lihat jawaban</summary>
+        <div class="inner">
+          <p>(a) Customer ID hanyalah nomor urut/label, bukan ciri nasabah; bila dipakai, nasabah "dikelompokkan" berdasarkan nomornya — tidak bermakna.
+          Pendapatan dinormalisasi karena angkanya jauh lebih besar dari variabel lain sehingga akan mendominasi jarak.</p>
+          <p style="margin-bottom:0">(b) K-means adalah model <strong>unsupervised</strong>: tidak ada label/target yang benar untuk dibandingkan, jadi akurasi tidak bisa dihitung.
+          Kualitasnya dinilai dari SSE/kekompakan, profil, dan kegunaannya.</p>
+        </div>
+      </details>
+    </div>
+
+    <nav class="pagenav" aria-label="Navigasi halaman">
+      <a href="klaster.html"><span>Sebelumnya</span><b>← Analisis klaster</b></a>
+      <a class="next" href="latihan.html"><span>Selanjutnya</span><b>Latihan soal →</b></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer__in">
+    <div><h4>Riset Operasi</h4><ul>
+      <li><a href="transportasi.html">Masalah transportasi</a></li>
+      <li><a href="heuristik.html">Heuristik &amp; local search</a></li>
+      <li><a href="metaheuristik.html">Simulated annealing &amp; GA</a></li>
+    </ul></div>
+    <div><h4>Analitika Data</h4><ul>
+      <li><a href="klasifikasi.html">Klasifikasi &amp; prediksi</a></li>
+      <li><a href="pohon.html">Pohon keputusan</a></li>
+      <li><a href="ann.html">Jaringan saraf tiruan</a></li>
+      <li><a href="klaster.html">Analisis klaster</a></li>
+      <li><a href="python.html">Analitika dengan Python</a></li>
+    </ul></div>
+    <div><h4>Belajar</h4><ul>
+      <li><a href="latihan.html">Latihan soal &amp; pembahasan</a></li>
+      <li><a href="rumus.html">Ringkasan kilat &amp; koreksi slide</a></li>
+      <li><a href="index.html">Beranda &amp; peta materi</a></li>
+    </ul></div>
+  </div>
+  <div class="footer__bot">
+    <span>Rangkuman UAS · Riset Operasi &amp; Analitika Data</span>
+    <span>Angka contoh dihitung ulang dengan Python</span>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" type="button" aria-label="Kembali ke atas">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous" referrerpolicy="no-referrer" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+<script src="assets/app.js?v=2"></script>
+</body>
+</html>

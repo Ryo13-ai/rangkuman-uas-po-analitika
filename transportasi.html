@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masalah Transportasi — dari Solusi Awal sampai Optimal</title>
+<meta name="claude:search" content="Model transportasi, kasus seimbang dan tak seimbang, metode NWC, least cost, VAM, RAM, degenerasi, dan uji optimal metode u-v (MODI) dengan contoh lengkap. Bagian dari situs rangkuman belajar UAS berbahasa Indonesia dengan penjelasan sederhana, analogi, contoh angka langkah demi langkah, dan latihan soal. Tampil sebagai artikel dengan daftar isi samping, kotak penjelasan berwarna, tabel, dan diagram.">
+<meta name="description" content="Model transportasi, kasus seimbang dan tak seimbang, metode NWC, least cost, VAM, RAM, degenerasi, dan uji optimal metode u-v (MODI) dengan contoh lengkap.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d4ed8'/><path d='M27 70L50 29L73 63Z' stroke='white' stroke-width='7' fill='none' stroke-linejoin='round'/><circle cx='27' cy='70' r='9' fill='white'/><circle cx='50' cy='29' r='9' fill='white'/><circle cx='73' cy='63' r='9' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body class="c-po">
+<a class="skip" href="#content">Lompat ke konten</a>
+<div class="readbar" id="readbar"></div>
+
+<header class="topbar">
+  <div class="topbar__in">
+    <a class="brand" href="index.html">
+      <span class="brand__mark">UAS</span>
+      <span>Rangkuman UAS <span class="brand__sub">· Riset Operasi &amp; Analitika Data</span></span>
+    </a>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <a href="index.html">Beranda</a>
+      <a href="transportasi.html" aria-current="page">Transportasi</a>
+      <a href="heuristik.html">Heuristik</a>
+      <a href="metaheuristik.html">Metaheuristik</a>
+      <a href="klasifikasi.html">Klasifikasi</a>
+      <a href="pohon.html">Pohon</a>
+      <a href="ann.html">ANN</a>
+      <a href="klaster.html">Klaster</a>
+      <a href="python.html">Python</a>
+      <a href="latihan.html">Latihan</a>
+      <a href="rumus.html">Ringkasan</a>
+      <button class="iconbtn" id="themeToggle" type="button" aria-label="Ganti tema"></button>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+  <details class="toc__wrap" open>
+    <summary>Daftar isi halaman</summary>
+    <aside class="toc">
+      <div class="toc__title">Di halaman ini</div>
+      <nav id="toc" aria-label="Daftar isi"></nav>
+    </aside>
+  </details>
+
+  <main class="content" id="content">
+    <div class="phero">
+      <div class="phero__eyebrow">Riset Operasi · Kuliah 12 · TI2001</div>
+      <h1>Masalah transportasi</h1>
+      <p class="phero__lead">
+        Bagaimana mengirim barang dari beberapa <strong>gudang</strong> ke beberapa <strong>pasar</strong>
+        supaya semua permintaan terpenuhi dan <strong>ongkos totalnya paling murah</strong>?
+        Sebenarnya ini program linier biasa, tetapi bentuknya sangat rapi — sehingga bisa diselesaikan
+        cukup dengan <em>tabel</em> dan hitungan tambah-kurang.
+      </p>
+      <div class="phero__meta">
+        <span class="chip"><strong>3 langkah</strong> yang selalu sama</span>
+        <span class="chip"><strong>6 metode</strong> solusi awal</span>
+        <span class="chip"><strong>u-v (MODI)</strong> untuk uji optimal</span>
+        <span class="chip">1 contoh dikerjakan tuntas</span>
+      </div>
+    </div>
+
+    <h2 id="gambaran">Gambaran besar dulu</h2>
+
+    <div class="q4">
+      <div><div class="q4__k" data-i="1">Apa itu?</div>
+        <p>Masalah membagi kiriman dari $m$ <strong>sumber</strong> (gudang, pabrik, depot) ke $n$
+        <strong>tujuan</strong> (pasar, toko, kota). Tiap sumber punya persediaan $a_i$, tiap tujuan punya
+        permintaan $b_j$, dan tiap jalur $i \to j$ punya ongkos kirim per unit $c_{ij}$.</p></div>
+      <div><div class="q4__k" data-i="2">Untuk apa?</div>
+        <p>Distribusi barang pabrik → gudang → toko, penyaluran BBM, air, atau sembako, pembagian
+        tugas ke mesin, bahkan perencanaan produksi antarbulan (bulan produksi dianggap "sumber",
+        bulan kebutuhan dianggap "tujuan").</p></div>
+      <div><div class="q4__k" data-i="3">Kenapa perlu cara khusus?</div>
+        <p>Simpleks biasa bisa, tetapi tabelnya membengkak ($m \times n$ variabel). Karena setiap
+        variabel hanya muncul di <em>satu baris</em> (sumbernya) dan <em>satu kolom</em> (tujuannya),
+        ada jalan pintas yang jauh lebih ringan: <strong>metode tabel transportasi</strong>.</p></div>
+      <div><div class="q4__k" data-i="4">Bagaimana caranya?</div>
+        <p>Selalu tiga langkah: <strong>(0)</strong> pastikan seimbang,
+        <strong>(1)</strong> buat solusi awal yang layak, <strong>(2)</strong> uji apakah sudah
+        optimal — kalau belum, perbaiki lalu uji lagi.</p></div>
+    </div>
+
+    <div class="analogi">
+      <b>Analogi: tiga depot air galon.</b> Depot S1, S2, S3 punya stok 3, 7, dan 5 truk galon.
+      Empat kompleks perumahan D1–D4 butuh 4, 3, 4, dan 4 truk. Ongkos per truk berbeda-beda tergantung
+      jarak. Anda adalah manajer logistik yang harus memutuskan: <em>dari depot mana, ke kompleks mana,
+      berapa truk?</em> Itulah seluruh isi masalah transportasi.
+    </div>
+
+    <h2 id="contoh">Contoh yang dipakai sepanjang halaman</h2>
+
+    <p>Angka berikut persis seperti di slide kuliah. Angka kecil di pojok kotak adalah
+    <strong>ongkos per unit</strong> $c_{ij}$; kotak yang masih kosong nanti diisi
+    <strong>jumlah kiriman</strong> $x_{ij}$.</p>
+
+    <div class="tablewrap"><table class="tp"><thead><tr><th></th><th>D1</th><th>D2</th><th>D3</th><th>D4</th><th class="side">Pasokan</th></tr></thead><tbody><tr><th>S1</th><td class="cell"><i>2</i></td><td class="cell"><i>2</i></td><td class="cell"><i>2</i></td><td class="cell"><i>1</i></td><td class="side">3</td></tr><tr><th>S2</th><td class="cell"><i>10</i></td><td class="cell"><i>8</i></td><td class="cell"><i>5</i></td><td class="cell"><i>4</i></td><td class="side">7</td></tr><tr><th>S3</th><td class="cell"><i>7</i></td><td class="cell"><i>6</i></td><td class="cell"><i>6</i></td><td class="cell"><i>8</i></td><td class="side">5</td></tr><tr><th class="side">Permintaan</th><td class="side">4</td><td class="side">3</td><td class="side">4</td><td class="side">4</td><td class="side">15</td></tr></tbody></table></div>
+
+    <div class="fig">
+      <svg viewBox="0 0 640 300" role="img" aria-label="Masalah transportasi sebagai jaringan: tiga sumber dihubungkan ke empat tujuan">
+        <g stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="4 4" fill="none">
+          <path d="M152 70 L488 45"/><path d="M152 70 L488 115"/><path d="M152 70 L488 185"/><path d="M152 70 L488 255"/>
+          <path d="M152 150 L488 45"/><path d="M152 150 L488 115"/><path d="M152 150 L488 185"/><path d="M152 150 L488 255"/>
+          <path d="M152 230 L488 45"/><path d="M152 230 L488 115"/><path d="M152 230 L488 185"/><path d="M152 230 L488 255"/>
+        </g>
+        <g stroke="var(--accent)" stroke-width="3.2" fill="none" stroke-linecap="round">
+          <path d="M152 70 L488 45"/><path d="M152 150 L488 185"/><path d="M152 150 L488 255"/>
+          <path d="M152 230 L488 45"/><path d="M152 230 L488 115"/><path d="M152 230 L488 185"/>
+        </g>
+        <circle class="nd-a" cx="130" cy="70" r="22"/><circle class="nd-a" cx="130" cy="150" r="22"/><circle class="nd-a" cx="130" cy="230" r="22"/>
+        <circle class="nd-b" cx="510" cy="45" r="22"/><circle class="nd-b" cx="510" cy="115" r="22"/><circle class="nd-b" cx="510" cy="185" r="22"/><circle class="nd-b" cx="510" cy="255" r="22"/>
+        <g class="tx" text-anchor="middle" font-weight="700">
+          <text x="130" y="75">S1</text><text x="130" y="155">S2</text><text x="130" y="235">S3</text>
+          <text x="510" y="50">D1</text><text x="510" y="120">D2</text><text x="510" y="190">D3</text><text x="510" y="260">D4</text>
+        </g>
+        <g class="tx-s" text-anchor="end"><text x="98" y="74">a₁ = 3</text><text x="98" y="154">a₂ = 7</text><text x="98" y="234">a₃ = 5</text></g>
+        <g class="tx-s"><text x="542" y="49">b₁ = 4</text><text x="542" y="119">b₂ = 3</text><text x="542" y="189">b₃ = 4</text><text x="542" y="259">b₄ = 4</text></g>
+        <text class="tx-s" x="320" y="292" text-anchor="middle">garis tebal = jalur yang akhirnya dipakai di solusi optimal (Z = 68)</text>
+      </svg>
+      <div class="fig__cap"><b>Masalah transportasi sebagai jaringan.</b> Setiap sumber boleh mengirim ke setiap tujuan
+        (12 jalur). Tugas kita memilih jalur mana yang dipakai dan berapa banyak.</div>
+    </div>
+
+    <h2 id="model">Model matematisnya</h2>
+
+    <p>Dalam bahasa sehari-hari: <strong>$x_{ij}$ = berapa unit dikirim dari sumber $i$ ke tujuan $j$.</strong>
+    Lalu kita tulis tiga hal: tujuan, batasan sumber, dan batasan tujuan.</p>
+
+    <div class="box box--rumus">
+      <div class="box__t">Model program linier transportasi</div>
+      $$\min\; Z=\sum_{i=1}^{m}\sum_{j=1}^{n} c_{ij}\,x_{ij}$$
+      $$\sum_{j=1}^{n} x_{ij}\le a_i \;\;(i=1,\dots,m) \qquad \sum_{i=1}^{m} x_{ij}\ge b_j \;\;(j=1,\dots,n) \qquad x_{ij}\ge 0$$
+    </div>
+
+    <ul>
+      <li><strong>Fungsi tujuan</strong> = total ongkos = jumlah (ongkos per unit × banyaknya unit) di semua jalur.</li>
+      <li><strong>Batasan sumber</strong>: yang dikirim dari gudang $i$ tidak boleh melebihi stoknya.</li>
+      <li><strong>Batasan tujuan</strong>: yang diterima pasar $j$ harus memenuhi permintaannya.</li>
+      <li>Jalur yang <em>tidak mungkin</em> dilalui diberi ongkos $c_{ij} = M$ (angka sangat besar) supaya
+        tidak pernah dipilih.</li>
+    </ul>
+
+    <p>Pada contoh kita ada $3 \times 4 = 12$ variabel dan $3 + 4 = 7$ batasan.</p>
+
+    <h2 id="seimbang">Langkah 0 — seimbang atau tidak?</h2>
+
+    <p>Bandingkan <strong>total pasokan</strong> $\sum a_i$ dengan <strong>total permintaan</strong> $\sum b_j$.</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Keadaan</th><th>Yang dilakukan</th><th>Arti di dunia nyata</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Seimbang</strong>: $\sum a_i = \sum b_j$</td><td>Langsung dikerjakan; semua batasan menjadi tanda "="</td><td>Semua stok habis terkirim, semua permintaan terpenuhi pas</td></tr>
+          <tr><td><strong>Pasokan lebih</strong>: $\sum a_i &gt; \sum b_j$</td><td>Tambah <strong>tujuan fiktif (dummy)</strong> dengan permintaan $\sum a_i - \sum b_j$ dan ongkos 0</td><td>Barang yang "dikirim" ke dummy sebenarnya <em>tetap tinggal di gudang</em></td></tr>
+          <tr><td><strong>Permintaan lebih</strong>: $\sum b_j &gt; \sum a_i$</td><td>Tambah <strong>sumber fiktif (dummy)</strong> dengan pasokan $\sum b_j - \sum a_i$ dan ongkos 0</td><td>Kiriman dari dummy artinya <em>permintaan yang tidak terpenuhi</em></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Contoh kita: $3 + 7 + 5 = 15$ dan $4 + 3 + 4 + 4 = 15$ → <strong>seimbang</strong>, tidak perlu dummy.</p>
+
+    <div class="box box--tips">
+      <div class="box__t">Kenapa ongkos dummy = 0?</div>
+      <p style="margin-bottom:0">Karena tidak ada truk yang benar-benar berangkat. Dummy hanya "keranjang"
+      agar tabel seimbang. (Kalau soal menyebut <em>denda</em> per unit kekurangan atau biaya simpan per unit
+      sisa, angka itulah yang dipakai sebagai ongkos baris/kolom dummy.)</p>
+    </div>
+
+    <h2 id="solusi-awal">Langkah 1 — solusi awal yang layak</h2>
+
+    <p><strong>Solusi basis layak awal</strong> = rencana kiriman pertama yang <em>sudah memenuhi</em>
+    semua stok dan permintaan. Belum tentu murah — yang penting sah. Rencana ini memakai tepat
+    <strong>$m + n - 1$ kotak terisi</strong> (disebut sel/variabel <em>basis</em>). Untuk contoh kita:
+    $3 + 4 - 1 = 6$ kotak.</p>
+
+    <div class="plain">
+      <b>Kenapa $m+n-1$, bukan $m+n$?</b> Karena total pasokan = total permintaan, satu batasan pasti
+      "ikut terpenuhi" kalau semua yang lain terpenuhi. Jadi hanya $m+n-1$ batasan yang benar-benar
+      menentukan, dan itulah jumlah kotak basisnya.
+    </div>
+
+    <p>Slide kuliah memuat enam metode. Semuanya memakai pola yang sama:
+    <strong>pilih satu kotak → isi sebanyak mungkin, yaitu $\min(\text{sisa pasokan}, \text{sisa permintaan})$
+    → coret baris atau kolom yang habis → ulangi.</strong> Yang berbeda hanya <em>cara memilih kotaknya</em>.</p>
+
+    <h3 id="nwc">Metode pojok barat laut (Northwest Corner)</h3>
+    <ol class="steps">
+      <li><strong>Mulai dari kotak kiri atas</strong> (pojok "barat laut", S1–D1).</li>
+      <li><strong>Isi sebanyak mungkin</strong>: $\min(3, 4) = 3$. Stok S1 habis → turun ke baris berikutnya.</li>
+      <li><strong>Terus bergerak</strong> ke kanan bila kolomnya habis, ke bawah bila barisnya habis, sampai pojok kanan bawah.</li>
+    </ol>
+
+    <div class="tablewrap"><table class="tp"><thead><tr><th></th><th>D1</th><th>D2</th><th>D3</th><th>D4</th><th class="side">Pasokan</th></tr></thead><tbody><tr><th>S1</th><td class="cell b"><i>2</i>3</td><td class="cell"><i>2</i></td><td class="cell"><i>2</i></td><td class="cell"><i>1</i></td><td class="side">3</td></tr><tr><th>S2</th><td class="cell b"><i>10</i>1</td><td class="cell b"><i>8</i>3</td><td class="cell b"><i>5</i>3</td><td class="cell"><i>4</i></td><td class="side">7</td></tr><tr><th>S3</th><td class="cell"><i>7</i></td><td class="cell"><i>6</i></td><td class="cell b"><i>6</i>1</td><td class="cell b"><i>8</i>4</td><td class="side">5</td></tr><tr><th class="side">Permintaan</th><td class="side">4</td><td class="side">3</td><td class="side">4</td><td class="side">4</td><td class="side">15</td></tr></tbody></table></div>
+
+    <p>$Z = 3(2) + 1(10) + 3(8) + 3(5) + 1(6) + 4(8) = 6 + 10 + 24 + 15 + 6 + 32 = \mathbf{93}$.</p>
+
+    <div class="box box--koreksi">
+      <div class="box__t">Koreksi slide</div>
+      <p style="margin-bottom:0">Slide menulis <strong>Z = 92</strong> untuk metode pojok barat laut. Dengan alokasi
+      yang sama, jumlahnya <strong>93</strong> (rincian di atas). Selisih 1 ini kemungkinan salah jumlah di slide.</p>
+    </div>
+
+    <p><strong>Kelebihan:</strong> paling mudah dan cepat. <strong>Kelemahan:</strong> sama sekali
+    <em>tidak melihat ongkos</em>, sehingga hasilnya biasanya mahal.</p>
+
+    <h3 id="minimum-baris-kolom">Metode minimum baris dan minimum kolom</h3>
+    <ul>
+      <li><strong>Minimum baris:</strong> kerjakan per baris. Di baris S1, isi kotak termurahnya sebanyak mungkin;
+        kalau stok S1 masih ada, isi kotak termurah berikutnya; setelah S1 habis, pindah ke S2, dan seterusnya.
+        Hasil pada contoh: $Z = 77$.</li>
+      <li><strong>Minimum kolom:</strong> sama, tetapi per kolom (D1 dulu, lalu D2, …). Hasil pada contoh: $Z = 71$.</li>
+    </ul>
+
+    <h3 id="least-cost">Metode biaya terkecil (Least Cost / Matrix Minimum)</h3>
+    <ol class="steps">
+      <li><strong>Cari ongkos terkecil di seluruh tabel</strong> yang baris dan kolomnya belum dicoret.
+        Di sini $c_{14} = 1$ → isi $\min(3, 4) = 3$. S1 habis.</li>
+      <li><strong>Ulangi dengan ongkos terkecil berikutnya</strong>: $c_{24} = 4$ → isi 1 (sisa permintaan D4);
+        $c_{23} = 5$ → isi 4; $c_{32} = 6$ → isi 3; $c_{31} = 7$ → isi 2; terakhir $c_{21} = 10$ → isi 2.</li>
+      <li><strong>Kalau ada ongkos kembar</strong>, pilih salah satu (biasanya yang bisa diisi paling banyak).</li>
+    </ol>
+
+    <div class="tablewrap"><table class="tp"><thead><tr><th></th><th>D1</th><th>D2</th><th>D3</th><th>D4</th><th class="side">Pasokan</th></tr></thead><tbody><tr><th>S1</th><td class="cell"><i>2</i></td><td class="cell"><i>2</i></td><td class="cell"><i>2</i></td><td class="cell b"><i>1</i>3</td><td class="side">3</td></tr><tr><th>S2</th><td class="cell b"><i>10</i>2</td><td class="cell"><i>8</i></td><td class="cell b"><i>5</i>4</td><td class="cell b"><i>4</i>1</td><td class="side">7</td></tr><tr><th>S3</th><td class="cell b"><i>7</i>2</td><td class="cell b"><i>6</i>3</td><td class="cell"><i>6</i></td><td class="cell"><i>8</i></td><td class="side">5</td></tr><tr><th class="side">Permintaan</th><td class="side">4</td><td class="side">3</td><td class="side">4</td><td class="side">4</td><td class="side">15</td></tr></tbody></table></div>
+
+    <p>$Z = 3(1) + 2(10) + 4(5) + 1(4) + 2(7) + 3(6) = \mathbf{79}$. Lebih baik dari pojok barat laut,
+    tetapi ada jebakan: karena "rakus" mengambil yang murah di awal, kita <strong>terpaksa memakai jalur
+    mahal di akhir</strong> ($c_{21} = 10$).</p>
+
+    <h3 id="vam">Metode aproksimasi Vogel (VAM)</h3>
+
+    <p>VAM memperbaiki kelemahan si rakus dengan bertanya: <em>"Baris/kolom mana yang paling rugi kalau
+    tidak mendapat jalur termurahnya?"</em> Ukuran ruginya disebut <strong>penalti</strong>.</p>
+
+    <ol class="steps">
+      <li><strong>Hitung penalti</strong> setiap baris dan kolom = selisih <em>dua ongkos terkecil</em> di baris/kolom itu.</li>
+      <li><strong>Pilih penalti terbesar</strong>, lalu isi kotak <em>termurah</em> di baris/kolom tersebut sebanyak mungkin.</li>
+      <li><strong>Coret</strong> yang habis, hitung ulang penalti, ulangi sampai selesai.</li>
+    </ol>
+
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Putaran</th><th>Penalti baris S1, S2, S3</th><th>Penalti kolom D1, D2, D3, D4</th><th>Terbesar</th><th>Diisi</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>1, 1, 0</td><td class="hl">5, 4, 3, 3</td><td>5 (D1)</td><td>S1–D1 ($c=2$) = 3 → S1 habis</td></tr>
+          <tr><td>2</td><td>—, 1, 0</td><td>3, 2, 1, <b>4</b></td><td>4 (D4)</td><td>S2–D4 ($c=4$) = 4 → D4 habis</td></tr>
+          <tr><td>3</td><td>—, <b>3</b>, 0</td><td>3, 2, 1, —</td><td>3 (S2; seri dengan D1)</td><td>S2–D3 ($c=5$) = 3 → S2 habis</td></tr>
+          <tr><td>4</td><td colspan="3">Tinggal baris S3 → sisanya langsung diisi</td><td>S3–D1 = 1, S3–D2 = 3, S3–D3 = 1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tablewrap"><table class="tp"><thead><tr><th></th><th>D1</th><th>D2</th><th>D3</th><th>D4</th><th class="side">Pasokan</th></tr></thead><tbody><tr><th>S1</th><td class="cell b"><i>2</i>3</td><td class="cell"><i>2</i></td><td class="cell"><i>2</i></td><td class="cell"><i>1</i></td><td class="side">3</td></tr><tr><th>S2</th><td class="cell"><i>10</i></td><td class="cell"><i>8</i></td><td class="cell b"><i>5</i>3</td><td class="cell b"><i>4</i>4</td><td class="side">7</td></tr><tr><th>S3</th><td class="cell b"><i>7</i>1</td><td class="cell b"><i>6</i>3</td><td class="cell b"><i>6</i>1</td><td class="cell"><i>8</i></td><td class="side">5</td></tr><tr><th class="side">Permintaan</th><td class="side">4</td><td class="side">3</td><td class="side">4</td><td class="side">4</td><td class="side">15</td></tr></tbody></table></div>
+
+    <p>$Z = 3(2) + 3(5) + 4(4) + 1(7) + 3(6) + 1(6) = \mathbf{68}$ — dan nanti terbukti
+    <strong>ini sudah optimal</strong>. VAM memang terkenal menghasilkan solusi awal yang sangat dekat
+    (sering sama) dengan optimum.</p>
+
+    <h3 id="ram">Metode aproksimasi Russell (RAM)</h3>
+    <ol class="steps">
+      <li><strong>Untuk setiap baris</strong> tentukan $\bar u_i$ = ongkos <em>terbesar</em> di baris itu;
+        <strong>untuk setiap kolom</strong> $\bar v_j$ = ongkos terbesar di kolom itu.</li>
+      <li><strong>Hitung</strong> $\Delta_{ij} = c_{ij} - \bar u_i - \bar v_j$ untuk semua kotak yang belum dicoret.</li>
+      <li><strong>Isi kotak dengan $\Delta$ paling negatif</strong> sebanyak mungkin, coret, hitung ulang, ulangi.</li>
+    </ol>
+    <p>Putaran pertama: $\bar u = (2, 10, 8)$, $\bar v = (10, 8, 6, 8)$. Kotak S2–D4: $\Delta_{24} = 4 - 10 - 8 = -14$,
+    paling negatif → isi 4. Urutan berikutnya: S2–D3 (3), S1–D1 (3), S3–D1 (1), S3–D2 (3), S3–D3 (1).
+    Hasilnya <strong>sama dengan VAM: $Z = 68$</strong>.</p>
+    <div class="plain"><b>Arti $\Delta$ dalam bahasa awam:</b> seberapa murah kotak itu dibandingkan kotak
+    termahal di baris dan kolomnya sendiri. Makin negatif, makin "untung" kalau jalur itu dipakai.</div>
+
+    <h3 id="perbandingan">Perbandingan keenam metode pada contoh ini</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Metode</th><th>Cara memilih kotak</th><th class="num">Z awal</th><th>Catatan</th></tr></thead>
+        <tbody>
+          <tr><td>Pojok barat laut</td><td>Selalu kiri-atas yang tersisa</td><td class="num bad">93</td><td>Paling mudah, mengabaikan ongkos</td></tr>
+          <tr><td>Biaya terkecil</td><td>Ongkos terkecil se-tabel</td><td class="num">79</td><td>Rakus; jalur mahal tersisa di akhir</td></tr>
+          <tr><td>Minimum baris</td><td>Termurah per baris</td><td class="num">77</td><td>—</td></tr>
+          <tr><td>Minimum kolom</td><td>Termurah per kolom</td><td class="num">71</td><td>—</td></tr>
+          <tr><td>VAM</td><td>Penalti (selisih 2 termurah) terbesar</td><td class="num opt">68</td><td>Sudah optimal di contoh ini</td></tr>
+          <tr><td>RAM</td><td>$\Delta_{ij}$ paling negatif</td><td class="num opt">68</td><td>Sudah optimal di contoh ini</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Pelajarannya: <strong>solusi awal yang bagus menghemat iterasi perbaikan</strong>. Tetapi metode apa pun
+    yang dipakai, langkah 2 (uji optimal) tetap akan membawa ke jawaban yang sama, $Z = 68$.</p>
+
+    <h2 id="degenerasi">Degenerasi — ketika kotak basis kurang</h2>
+
+    <p>Solusi disebut <strong>degenerasi</strong> bila ada variabel basis yang bernilai nol — gejalanya:
+    kotak terisi <strong>kurang dari $m + n - 1$</strong>. Ini terjadi ketika satu pengisian menghabiskan
+    <em>sisa pasokan dan sisa permintaan sekaligus</em>, sehingga baris dan kolom tercoret bersamaan.</p>
+
+    <div class="soal">
+      <div class="soal__t">Contoh kecil</div>
+      <p>Pasokan (4, 6, 5), permintaan (4, 6, 5). Dengan pojok barat laut: S1–D1 = 4 menghabiskan S1 <em>dan</em>
+      D1 sekaligus; S2–D2 = 6 juga menghabiskan keduanya; S3–D3 = 5. Hanya 3 kotak terisi, padahal perlu
+      $3 + 3 - 1 = 5$.</p>
+      <p style="margin-bottom:0"><strong>Perbaikan:</strong> setiap kali baris dan kolom habis bersamaan, coret salah
+      satunya saja dan tulis <strong>angka 0</strong> (kadang ditulis $\varepsilon$) di kotak sebelahnya, misalnya
+      S1–D2 = 0 dan S2–D3 = 0. Sekarang ada 5 kotak basis.</p>
+    </div>
+
+    <div class="box box--awas">
+      <div class="box__t">Kenapa harus repot menambah angka 0?</div>
+      <p style="margin-bottom:0">Metode u-v di langkah berikutnya butuh <strong>tepat $m+n-1$ persamaan</strong>
+      untuk menemukan semua $u_i$ dan $v_j$. Kalau kotak basis kurang, ada $u$ atau $v$ yang tidak bisa dihitung
+      dan uji optimal macet.</p>
+    </div>
+
+    <h2 id="uji-optimal">Langkah 2 — uji optimal dengan metode u-v (MODI)</h2>
+
+    <h3 id="ide-uv">Idenya dalam satu kalimat</h3>
+
+    <p>Untuk setiap <strong>kotak kosong</strong>, tanyakan: <em>"Kalau saya paksa mengirim 1 unit lewat jalur
+    ini, ongkos total naik atau turun?"</em> Angka jawabannya disebut <strong>biaya relatif</strong>
+    $\bar c_{ij}$ (atau <em>reduced cost</em>). Kalau ada yang negatif, berarti masih ada jalur yang bisa
+    menurunkan ongkos → belum optimal.</p>
+
+    <div class="analogi">
+      <b>Analogi harga pasar.</b> Bayangkan $u_i$ sebagai "harga titip" di gudang $i$ dan $v_j$ sebagai "harga
+      ambil" di pasar $j$. Untuk jalur yang sedang dipakai, ongkosnya pas: $c_{ij} = u_i + v_j$. Untuk jalur
+      yang belum dipakai, bandingkan ongkos aslinya dengan "harga pasar" $u_i + v_j$. Kalau ongkos asli lebih
+      murah daripada harga pasar ($\bar c_{ij} &lt; 0$), jalur itu sebenarnya menguntungkan dan sebaiknya dipakai.
+    </div>
+
+    <div class="box box--rumus">
+      <div class="box__t">Rumus metode u-v</div>
+      $$\text{kotak basis: } u_i + v_j = c_{ij} \qquad\qquad \text{kotak kosong: } \bar c_{ij} = c_{ij} - (u_i + v_j)$$
+      <p style="margin:.4rem 0 0">Minimasi: <strong>optimal bila semua $\bar c_{ij} \ge 0$</strong>.
+      Kalau belum, kotak dengan $\bar c_{ij}$ <strong>paling negatif</strong> masuk basis.
+      Cek cepat: $Z_{\text{baru}} = Z_{\text{lama}} + \bar c_{ij}\times\theta$.</p>
+    </div>
+
+    <h3 id="langkah-uv">Langkahnya</h3>
+    <ol class="steps">
+      <li><strong>Tulis persamaan $u_i + v_j = c_{ij}$ untuk setiap kotak basis.</strong>
+        Ada 6 persamaan tetapi 7 bilangan yang dicari, jadi tetapkan satu sembarang: $u_1 = 0$.</li>
+      <li><strong>Hitung $\bar c_{ij} = c_{ij} - u_i - v_j$ untuk setiap kotak kosong.</strong></li>
+      <li><strong>Periksa tandanya.</strong> Semua $\ge 0$ → selesai, optimal. Ada yang negatif → pilih yang paling negatif sebagai kotak masuk.</li>
+      <li><strong>Buat lintasan tertutup (loop)</strong> dari kotak masuk: bergerak lurus mendatar/tegak, berbelok
+        <em>hanya</em> di kotak basis, sampai kembali ke titik awal. Beri tanda bergantian $+, -, +, -, \dots$ mulai dari kotak masuk ($+$).</li>
+      <li><strong>$\theta$ = isian terkecil di antara kotak bertanda $-$.</strong> Tambahkan $\theta$ ke kotak $+$,
+        kurangkan dari kotak $-$. Kotak $-$ yang menjadi 0 keluar dari basis. Kembali ke langkah 1.</li>
+    </ol>
+
+    <h3 id="iterasi-1">Iterasi 1 — mulai dari hasil biaya terkecil ($Z = 79$)</h3>
+    <p>Persamaan dari 6 kotak basis: $u_1 + v_4 = 1$, $u_2 + v_1 = 10$, $u_2 + v_3 = 5$, $u_2 + v_4 = 4$,
+    $u_3 + v_1 = 7$, $u_3 + v_2 = 6$. Dengan $u_1 = 0$: $v_4 = 1 \Rightarrow u_2 = 3 \Rightarrow v_1 = 7,\ v_3 = 2
+    \Rightarrow u_3 = 0 \Rightarrow v_2 = 6$.</p>
+
+    <div class="tablewrap"><table class="tp"><thead><tr><th></th><th>D1<br><small>v<sub>1</sub> = 7</small></th><th>D2<br><small>v<sub>2</sub> = 6</small></th><th>D3<br><small>v<sub>3</sub> = 2</small></th><th>D4<br><small>v<sub>4</sub> = 1</small></th><th class="side">Pasokan</th></tr></thead><tbody><tr><th>S1<br><small>u<sub>1</sub> = 0</small></th><td class="cell in"><i>2</i>+θ</td><td class="cell"><i>2</i><small>−4</small></td><td class="cell"><i>2</i><small>0</small></td><td class="cell out"><i>1</i>3<small>−θ</small></td><td class="side">3</td></tr><tr><th>S2<br><small>u<sub>2</sub> = 3</small></th><td class="cell out"><i>10</i>2<small>−θ</small></td><td class="cell"><i>8</i><small>−1</small></td><td class="cell b"><i>5</i>4</td><td class="cell in"><i>4</i>1<small>+θ</small></td><td class="side">7</td></tr><tr><th>S3<br><small>u<sub>3</sub> = 0</small></th><td class="cell b"><i>7</i>2</td><td class="cell b"><i>6</i>3</td><td class="cell"><i>6</i><small>4</small></td><td class="cell"><i>8</i><small>7</small></td><td class="side">5</td></tr><tr><th class="side">Permintaan</th><td class="side">4</td><td class="side">3</td><td class="side">4</td><td class="side">4</td><td class="side">15</td></tr></tbody></table></div>
+
+    <p>Biaya relatif kotak kosong (angka kecil): $\bar c_{11} = 2 - 0 - 7 = -5$, $\bar c_{12} = -4$,
+    $\bar c_{13} = 0$, $\bar c_{22} = -1$, $\bar c_{33} = 4$, $\bar c_{34} = 7$. Paling negatif:
+    <strong>$\bar c_{11} = -5$ → S1–D1 masuk.</strong></p>
+    <p>Loop: S1–D1 $(+)$ → S1–D4 $(-)$ → S2–D4 $(+)$ → S2–D1 $(-)$ → kembali. $\theta = \min(3, 2) = 2$.
+    S2–D1 menjadi 0 dan keluar. $Z_{\text{baru}} = 79 + (-5)(2) = \mathbf{69}$.</p>
+
+    <h3 id="iterasi-2">Iterasi 2 ($Z = 69$)</h3>
+    <p>Dengan $u_1 = 0$ diperoleh $u = (0, 3, 5)$ dan $v = (2, 1, 2, 1)$.</p>
+
+    <div class="tablewrap"><table class="tp"><thead><tr><th></th><th>D1<br><small>v<sub>1</sub> = 2</small></th><th>D2<br><small>v<sub>2</sub> = 1</small></th><th>D3<br><small>v<sub>3</sub> = 2</small></th><th>D4<br><small>v<sub>4</sub> = 1</small></th><th class="side">Pasokan</th></tr></thead><tbody><tr><th>S1<br><small>u<sub>1</sub> = 0</small></th><td class="cell in"><i>2</i>2<small>+θ</small></td><td class="cell"><i>2</i><small>1</small></td><td class="cell"><i>2</i><small>0</small></td><td class="cell out"><i>1</i>1<small>−θ</small></td><td class="side">3</td></tr><tr><th>S2<br><small>u<sub>2</sub> = 3</small></th><td class="cell"><i>10</i><small>5</small></td><td class="cell"><i>8</i><small>4</small></td><td class="cell out"><i>5</i>4<small>−θ</small></td><td class="cell in"><i>4</i>3<small>+θ</small></td><td class="side">7</td></tr><tr><th>S3<br><small>u<sub>3</sub> = 5</small></th><td class="cell out"><i>7</i>2<small>−θ</small></td><td class="cell b"><i>6</i>3</td><td class="cell in"><i>6</i>+θ</td><td class="cell"><i>8</i><small>2</small></td><td class="side">5</td></tr><tr><th class="side">Permintaan</th><td class="side">4</td><td class="side">3</td><td class="side">4</td><td class="side">4</td><td class="side">15</td></tr></tbody></table></div>
+
+    <p>Satu-satunya yang negatif: <strong>$\bar c_{33} = 6 - 5 - 2 = -1$ → S3–D3 masuk.</strong>
+    Loop enam kotak: S3–D3 $(+)$ → S3–D1 $(-)$ → S1–D1 $(+)$ → S1–D4 $(-)$ → S2–D4 $(+)$ → S2–D3 $(-)$.
+    $\theta = \min(2, 1, 4) = 1$; S1–D4 keluar. $Z_{\text{baru}} = 69 + (-1)(1) = \mathbf{68}$.</p>
+
+    <h3 id="iterasi-3">Iterasi 3 — terbukti optimal ($Z = 68$)</h3>
+
+    <div class="tablewrap"><table class="tp"><thead><tr><th></th><th>D1<br><small>v<sub>1</sub> = 2</small></th><th>D2<br><small>v<sub>2</sub> = 1</small></th><th>D3<br><small>v<sub>3</sub> = 1</small></th><th>D4<br><small>v<sub>4</sub> = 0</small></th><th class="side">Pasokan</th></tr></thead><tbody><tr><th>S1<br><small>u<sub>1</sub> = 0</small></th><td class="cell b"><i>2</i>3</td><td class="cell"><i>2</i><small>1</small></td><td class="cell"><i>2</i><small>1</small></td><td class="cell"><i>1</i><small>1</small></td><td class="side">3</td></tr><tr><th>S2<br><small>u<sub>2</sub> = 4</small></th><td class="cell"><i>10</i><small>4</small></td><td class="cell"><i>8</i><small>3</small></td><td class="cell b"><i>5</i>3</td><td class="cell b"><i>4</i>4</td><td class="side">7</td></tr><tr><th>S3<br><small>u<sub>3</sub> = 5</small></th><td class="cell b"><i>7</i>1</td><td class="cell b"><i>6</i>3</td><td class="cell b"><i>6</i>1</td><td class="cell"><i>8</i><small>3</small></td><td class="side">5</td></tr><tr><th class="side">Permintaan</th><td class="side">4</td><td class="side">3</td><td class="side">4</td><td class="side">4</td><td class="side">15</td></tr></tbody></table></div>
+
+    <p>Semua biaya relatif positif (1, 1, 1, 4, 3, 3) → <strong>tidak ada jalur yang bisa menurunkan ongkos.
+    Solusi optimal, $Z = 68$</strong>. Hasilnya persis sama dengan solusi awal VAM dan RAM.</p>
+
+    <div class="box box--jawab">
+      <div class="box__t">Cara menuliskan jawaban akhir</div>
+      <p style="margin-bottom:0">Kirim <strong>3 unit</strong> S1→D1; <strong>3 unit</strong> S2→D3 dan
+      <strong>4 unit</strong> S2→D4; <strong>1 unit</strong> S3→D1, <strong>3 unit</strong> S3→D2, dan
+      <strong>1 unit</strong> S3→D3. Ongkos total minimum <strong>Z = 68</strong>. (Cek: setiap baris dan
+      kolom jumlahnya cocok dengan pasokan/permintaan.)</p>
+    </div>
+
+    <div class="box box--tips">
+      <div class="box__t">Bonus: optimum ganda</div>
+      <p style="margin-bottom:0">Kalau pada tabel optimal ada kotak kosong dengan $\bar c_{ij} = 0$, berarti ada
+      <strong>solusi optimal lain</strong> dengan ongkos sama (memasukkan kotak itu tidak mengubah Z).
+      Di contoh ini tidak ada yang nol, jadi solusi optimalnya tunggal.</p>
+    </div>
+
+    <h2 id="maksimasi">Kalau tujuannya maksimasi</h2>
+    <p>Misalnya $c_{ij}$ adalah <em>keuntungan</em> per unit, bukan ongkos. Seluruh langkah sama, hanya
+    <strong>arah tandanya dibalik</strong>:</p>
+    <div class="vs">
+      <div><h4>Minimasi (ongkos)</h4><ul>
+        <li>Optimal bila semua $\bar c_{ij} \ge 0$</li>
+        <li>Kotak masuk: $\bar c_{ij}$ <strong>paling negatif</strong></li></ul></div>
+      <div><h4>Maksimasi (keuntungan)</h4><ul>
+        <li>Optimal bila semua $\bar c_{ij} \le 0$ (tak positif)</li>
+        <li>Kotak masuk: $\bar c_{ij}$ <strong>paling positif</strong></li></ul></div>
+    </div>
+
+    <h2 id="ringkasan">Ringkasan dan jebakan</h2>
+
+    <div class="flow">
+      <span class="step">0. Seimbangkan (dummy?)</span><span class="arr">→</span>
+      <span class="step">1. Solusi awal (NWC / LC / VAM / RAM)</span><span class="arr">→</span>
+      <span class="step">Cek: kotak basis = m+n−1</span><span class="arr">→</span>
+      <span class="step hi">2. Hitung u, v, c̄</span><span class="arr">→</span>
+      <span class="step">Semua c̄ ≥ 0? Selesai : loop &amp; θ</span>
+    </div>
+
+    <div class="box box--awas">
+      <div class="box__t">Kesalahan yang paling sering</div>
+      <ol style="margin-bottom:0">
+        <li><strong>Lupa menyeimbangkan</strong> sebelum mulai — semua metode jadi kacau.</li>
+        <li><strong>Jumlah kotak basis tidak $m+n-1$</strong> (lupa angka 0 saat degenerasi).</li>
+        <li><strong>Menulis $u_i + v_j = c_{ij}$ untuk kotak kosong.</strong> Persamaan itu hanya untuk kotak basis.</li>
+        <li><strong>Mengambil $\theta$ dari kotak bertanda $+$.</strong> $\theta$ selalu dari kotak bertanda $-$.</li>
+        <li><strong>Loop berbelok di kotak kosong.</strong> Belokan hanya boleh di kotak basis (kecuali titik awal).</li>
+        <li><strong>Aturan maksimasi terbalik.</strong> Maksimasi: optimal bila semua $\bar c \le 0$.</li>
+      </ol>
+    </div>
+
+    <div class="cek">
+      <div class="cek__t">Cek pemahaman</div>
+      <p>Sebuah masalah punya 4 gudang dan 5 toko, total stok 120 dan total permintaan 100.
+      Berapa kotak basis yang harus ada setelah tabel diseimbangkan?</p>
+      <details class="solve">
+        <summary>Lihat jawaban</summary>
+        <div class="inner">
+          <p style="margin-bottom:0">Stok lebih 20 → tambah <strong>toko dummy</strong> (permintaan 20, ongkos 0).
+          Tabel menjadi $4 \times 6$, jadi kotak basis $= 4 + 6 - 1 = \mathbf{9}$.</p>
+        </div>
+      </details>
+    </div>
+
+    <nav class="pagenav" aria-label="Navigasi halaman">
+      <a href="index.html"><span>Sebelumnya</span><b>← Beranda &amp; peta materi</b></a>
+      <a class="next" href="heuristik.html"><span>Selanjutnya</span><b>Heuristik →</b></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer__in">
+    <div><h4>Riset Operasi</h4><ul>
+      <li><a href="transportasi.html">Masalah transportasi</a></li>
+      <li><a href="heuristik.html">Heuristik &amp; local search</a></li>
+      <li><a href="metaheuristik.html">Simulated annealing &amp; GA</a></li>
+    </ul></div>
+    <div><h4>Analitika Data</h4><ul>
+      <li><a href="klasifikasi.html">Klasifikasi &amp; prediksi</a></li>
+      <li><a href="pohon.html">Pohon keputusan</a></li>
+      <li><a href="ann.html">Jaringan saraf tiruan</a></li>
+      <li><a href="klaster.html">Analisis klaster</a></li>
+      <li><a href="python.html">Analitika dengan Python</a></li>
+    </ul></div>
+    <div><h4>Belajar</h4><ul>
+      <li><a href="latihan.html">Latihan soal &amp; pembahasan</a></li>
+      <li><a href="rumus.html">Ringkasan kilat &amp; koreksi slide</a></li>
+      <li><a href="index.html">Beranda &amp; peta materi</a></li>
+    </ul></div>
+  </div>
+  <div class="footer__bot">
+    <span>Rangkuman UAS · Riset Operasi &amp; Analitika Data</span>
+    <span>Angka contoh dihitung ulang dengan Python</span>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" type="button" aria-label="Kembali ke atas">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous" referrerpolicy="no-referrer" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+<script src="assets/app.js?v=2"></script>
+</body>
+</html>

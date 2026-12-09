@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latihan Soal dan Pembahasan — UAS Riset Operasi & Analitika Data</title>
+<meta name="claude:search" content="Latihan soal konsep dan hitungan untuk semua topik, lengkap dengan pembahasan langkah demi langkah. Bagian dari situs rangkuman belajar UAS berbahasa Indonesia dengan penjelasan sederhana, analogi, contoh angka langkah demi langkah, dan latihan soal. Tampil sebagai artikel dengan daftar isi samping, kotak penjelasan berwarna, tabel, dan diagram.">
+<meta name="description" content="Latihan soal konsep dan hitungan untuk semua topik, lengkap dengan pembahasan langkah demi langkah.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d4ed8'/><path d='M27 70L50 29L73 63Z' stroke='white' stroke-width='7' fill='none' stroke-linejoin='round'/><circle cx='27' cy='70' r='9' fill='white'/><circle cx='50' cy='29' r='9' fill='white'/><circle cx='73' cy='63' r='9' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#content">Lompat ke konten</a>
+<div class="readbar" id="readbar"></div>
+
+<header class="topbar">
+  <div class="topbar__in">
+    <a class="brand" href="index.html">
+      <span class="brand__mark">UAS</span>
+      <span>Rangkuman UAS <span class="brand__sub">· Riset Operasi &amp; Analitika Data</span></span>
+    </a>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <a href="index.html">Beranda</a>
+      <a href="transportasi.html">Transportasi</a>
+      <a href="heuristik.html">Heuristik</a>
+      <a href="metaheuristik.html">Metaheuristik</a>
+      <a href="klasifikasi.html">Klasifikasi</a>
+      <a href="pohon.html">Pohon</a>
+      <a href="ann.html">ANN</a>
+      <a href="klaster.html">Klaster</a>
+      <a href="python.html">Python</a>
+      <a href="latihan.html" aria-current="page">Latihan</a>
+      <a href="rumus.html">Ringkasan</a>
+      <button class="iconbtn" id="themeToggle" type="button" aria-label="Ganti tema"></button>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+  <details class="toc__wrap" open>
+    <summary>Daftar isi halaman</summary>
+    <aside class="toc">
+      <div class="toc__title">Di halaman ini</div>
+      <nav id="toc" aria-label="Daftar isi"></nav>
+    </aside>
+  </details>
+
+  <main class="content" id="content">
+    <div class="phero">
+      <div class="phero__eyebrow">Latihan · Riset Operasi &amp; Analitika Data</div>
+      <h1>Latihan soal dan pembahasan</h1>
+      <p class="phero__lead">
+        Kerjakan dulu di kertas, baru buka pembahasannya. Soal disusun dari yang konseptual ("kenapa?") sampai hitungan
+        yang biasa keluar di ujian. Semua angka di pembahasan sudah dihitung ulang dengan Python.
+      </p>
+      <div class="phero__meta">
+        <span class="chip"><strong>44</strong> soal</span>
+        <span class="chip">8 topik</span>
+        <span class="chip">Konsep + hitungan</span>
+      </div>
+    </div>
+
+    <h2 id="daftar-soal">Daftar soal</h2>
+    <p>Menampilkan <strong id="qcount">44</strong> soal. Saring berdasarkan topik, atau buka semua pembahasan sekaligus.</p>
+    <div class="qfilter" id="qfilter" role="group" aria-label="Saring soal">
+      <button type="button" data-filter="all" aria-pressed="true">Semua</button>
+      <button type="button" data-filter="transportasi" aria-pressed="false">Transportasi</button>
+      <button type="button" data-filter="heuristik" aria-pressed="false">Heuristik</button>
+      <button type="button" data-filter="metaheuristik" aria-pressed="false">Metaheuristik</button>
+      <button type="button" data-filter="klasifikasi" aria-pressed="false">Klasifikasi</button>
+      <button type="button" data-filter="pohon" aria-pressed="false">Pohon</button>
+      <button type="button" data-filter="ann" aria-pressed="false">ANN</button>
+      <button type="button" data-filter="klaster" aria-pressed="false">Klaster</button>
+      <button type="button" data-filter="python" aria-pressed="false">Python</button>
+    </div>
+    <p><button class="iconbtn" id="toggleAll" type="button" style="width:auto;padding:.45rem 1rem;border-radius:9px;font-size:.85rem">Buka semua pembahasan</button></p>
+
+    <h3 id="soal-transportasi">Masalah transportasi</h3>
+
+    <article class="qcard" data-topic="transportasi" id="T1">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">T1</span><span class="tag">Konsep</span><span class="tag">3 menit</span></div>
+        <h3 style="font-size:1.1rem">Seimbang atau tidak?</h3></div>
+      <div class="qcard__body">
+        <p>Tiga pabrik berkapasitas 50, 70, dan 30 unit melayani empat gudang dengan permintaan 40, 45, 35, dan 20 unit.
+        Apakah masalahnya seimbang? Jika tidak, apa yang dilakukan, dan berapa banyak sel basis yang harus ada di tabel awal?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p>Pasokan $= 150$, permintaan $= 140$ → <strong>tidak seimbang</strong> (pasokan lebih 10). Tambahkan <strong>gudang dummy</strong>
+          dengan permintaan 10 dan biaya 0. Tabel menjadi 3 × 5, sehingga sel basis $= m + n - 1 = 3 + 5 - 1 = \mathbf{7}$.</p>
+          <p style="margin-bottom:0">Arti alokasi ke dummy: barang itu <em>tidak dikirim</em> — kapasitas pabrik yang menganggur.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="transportasi" id="T2">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">T2</span><span class="tag">NWC</span><span class="tag">5 menit</span></div>
+        <h3 style="font-size:1.1rem">Solusi awal pojok barat laut</h3></div>
+      <div class="qcard__body">
+        <p>Tentukan solusi awal dengan metode <strong>North-West Corner</strong> dan hitung totalnya (angka kecil = biaya per unit).</p>
+        <div class="tablewrap"><table class="tp"><thead><tr><th></th><th>D1</th><th>D2</th><th>D3</th><th class="side">Pasokan</th></tr></thead><tbody><tr><th>S1</th><td class="cell"><i>4</i></td><td class="cell"><i>6</i></td><td class="cell"><i>8</i></td><td class="side">30</td></tr><tr><th>S2</th><td class="cell"><i>5</i></td><td class="cell"><i>3</i></td><td class="cell"><i>7</i></td><td class="side">40</td></tr><tr><th>S3</th><td class="cell"><i>6</i></td><td class="cell"><i>4</i></td><td class="cell"><i>2</i></td><td class="side">30</td></tr><tr><th class="side">Permintaan</th><td class="side">20</td><td class="side">45</td><td class="side">35</td><td class="side">100</td></tr></tbody></table></div>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <ol class="steps">
+            <li>S1–D1: $\min(30, 20) = 20$ → D1 habis, S1 sisa 10.</li>
+            <li>S1–D2: $\min(10, 45) = 10$ → S1 habis, D2 sisa 35.</li>
+            <li>S2–D2: $\min(40, 35) = 35$ → D2 habis, S2 sisa 5.</li>
+            <li>S2–D3: 5 → S2 habis, D3 sisa 30. S3–D3: 30.</li>
+          </ol>
+          <div class="tablewrap"><table class="tp"><thead><tr><th></th><th>D1</th><th>D2</th><th>D3</th><th class="side">Pasokan</th></tr></thead><tbody><tr><th>S1</th><td class="cell b"><i>4</i>20</td><td class="cell b"><i>6</i>10</td><td class="cell"><i>8</i></td><td class="side">30</td></tr><tr><th>S2</th><td class="cell"><i>5</i></td><td class="cell b"><i>3</i>35</td><td class="cell b"><i>7</i>5</td><td class="side">40</td></tr><tr><th>S3</th><td class="cell"><i>6</i></td><td class="cell"><i>4</i></td><td class="cell b"><i>2</i>30</td><td class="side">30</td></tr><tr><th class="side">Permintaan</th><td class="side">20</td><td class="side">45</td><td class="side">35</td><td class="side">100</td></tr></tbody></table></div>
+          <p style="margin-bottom:0">$Z = 4(20) + 6(10) + 3(35) + 7(5) + 2(30) = \mathbf{340}$. Ada 5 sel basis $= 3 + 3 - 1$ ✓ (tidak degenerasi).</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="transportasi" id="T3">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">T3</span><span class="tag">Least cost</span><span class="tag">5 menit</span></div>
+        <h3 style="font-size:1.1rem">Solusi awal biaya terkecil</h3></div>
+      <div class="qcard__body">
+        <p>Untuk data T2, tentukan solusi awal dengan metode <strong>least cost</strong>. Bandingkan dengan NWC.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <ol class="steps">
+            <li>Biaya terkecil 2 (S3–D3): alokasi $\min(30, 35) = 30$ → S3 habis, D3 sisa 5.</li>
+            <li>Berikutnya 3 (S2–D2): $\min(40, 45) = 40$ → S2 habis, D2 sisa 5.</li>
+            <li>Tinggal baris S1: D1 = 20, D2 = 5, D3 = 5.</li>
+          </ol>
+          <div class="tablewrap"><table class="tp"><thead><tr><th></th><th>D1</th><th>D2</th><th>D3</th><th class="side">Pasokan</th></tr></thead><tbody><tr><th>S1</th><td class="cell b"><i>4</i>20</td><td class="cell b"><i>6</i>5</td><td class="cell b"><i>8</i>5</td><td class="side">30</td></tr><tr><th>S2</th><td class="cell"><i>5</i></td><td class="cell b"><i>3</i>40</td><td class="cell"><i>7</i></td><td class="side">40</td></tr><tr><th>S3</th><td class="cell"><i>6</i></td><td class="cell"><i>4</i></td><td class="cell b"><i>2</i>30</td><td class="side">30</td></tr><tr><th class="side">Permintaan</th><td class="side">20</td><td class="side">45</td><td class="side">35</td><td class="side">100</td></tr></tbody></table></div>
+          <p style="margin-bottom:0">$Z = 80 + 30 + 40 + 120 + 60 = \mathbf{330}$ — lebih murah dari NWC (340) karena sejak awal memperhatikan biaya.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="transportasi" id="T4">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">T4</span><span class="tag">VAM</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Penalti VAM putaran pertama</h3></div>
+      <div class="qcard__body">
+        <p>Untuk data T2, hitung penalti setiap baris dan kolom pada putaran pertama VAM. Sel mana yang diisi pertama kali?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p>Penalti = selisih dua biaya terkecil. Baris: S1 $6-4 = 2$, S2 $5-3 = 2$, S3 $4-2 = 2$. Kolom: D1 $5-4 = 1$, D2 $4-3 = 1$, D3 $7-2 = \mathbf{5}$.</p>
+          <p style="margin-bottom:0">Penalti terbesar di D3 → isi sel termurah di D3, yaitu <strong>S3–D3 = 30</strong>. Logikanya: kalau D3 tidak dilayani S3 (biaya 2),
+          "kerugian" pindah ke pilihan berikutnya paling besar (5 per unit). VAM pada soal ini berakhir sama dengan least cost, $Z = 330$.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="transportasi" id="T5">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">T5</span><span class="tag">Metode u-v</span><span class="tag">8 menit</span></div>
+        <h3 style="font-size:1.1rem">Perbaiki solusi NWC sampai optimal</h3></div>
+      <div class="qcard__body">
+        <p>Mulai dari solusi NWC di T2 ($Z = 340$). Uji optimalitasnya dengan metode u-v. Jika belum optimal, lakukan satu iterasi.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <ol class="steps">
+            <li>Sel basis: $u_i + v_j = c_{ij}$. Ambil $u_1 = 0$ → $v_1 = 4$, $v_2 = 6$; dari S2–D2: $u_2 = 3 - 6 = -3$; dari S2–D3: $v_3 = 7 + 3 = 10$; dari S3–D3: $u_3 = 2 - 10 = -8$.</li>
+            <li>Sel kosong: $\bar c_{ij} = c_{ij} - u_i - v_j$: S1–D3 $= 8 - 0 - 10 = \mathbf{-2}$; S2–D1 $= 4$; S3–D1 $= 10$; S3–D2 $= 6$.</li>
+            <li>Ada yang negatif → belum optimal; S1–D3 masuk. Loop: S1–D3 (+), S2–D3 (−), S2–D2 (+), S1–D2 (−). $\theta = \min(5, 10) = 5$.</li>
+          </ol>
+          <div class="tablewrap"><table class="tp"><thead><tr><th></th><th>D1<br><small>v<sub>1</sub> = 4</small></th><th>D2<br><small>v<sub>2</sub> = 6</small></th><th>D3<br><small>v<sub>3</sub> = 10</small></th><th class="side">Pasokan</th></tr></thead><tbody><tr><th>S1<br><small>u<sub>1</sub> = 0</small></th><td class="cell b"><i>4</i>20</td><td class="cell out"><i>6</i>10<small>−θ</small></td><td class="cell in"><i>8</i>+θ</td><td class="side">30</td></tr><tr><th>S2<br><small>u<sub>2</sub> = -3</small></th><td class="cell"><i>5</i><small>4</small></td><td class="cell in"><i>3</i>35<small>+θ</small></td><td class="cell out"><i>7</i>5<small>−θ</small></td><td class="side">40</td></tr><tr><th>S3<br><small>u<sub>3</sub> = -8</small></th><td class="cell"><i>6</i><small>10</small></td><td class="cell"><i>4</i><small>6</small></td><td class="cell b"><i>2</i>30</td><td class="side">30</td></tr><tr><th class="side">Permintaan</th><td class="side">20</td><td class="side">45</td><td class="side">35</td><td class="side">100</td></tr></tbody></table></div>
+          <p>Hasil: S1–D2 = 5, S1–D3 = 5, S2–D2 = 40, S2–D3 keluar. $Z_{\text{baru}} = 340 + (-2)(5) = \mathbf{330}$.</p>
+          <p style="margin-bottom:0">Uji lagi: $u = (0, -3, -6)$, $v = (4, 6, 8)$, semua $\bar c$ = 4, 2, 8, 4 ≥ 0 → <strong>optimal</strong>, sama dengan hasil least cost (T3).</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="transportasi" id="T6">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">T6</span><span class="tag">Degenerasi &amp; maksimasi</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Dua situasi khusus</h3></div>
+      <div class="qcard__body">
+        <p>(a) Tabel 3 × 4 punya solusi awal dengan hanya 5 sel terisi. Apa masalahnya dan bagaimana mengatasinya?
+        (b) Pada masalah <em>maksimasi</em> keuntungan, nilai $\bar c$ sel kosong adalah −2, 3, 0, dan 5. Apakah sudah optimal? Sel mana yang masuk?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p>(a) Seharusnya $3 + 4 - 1 = 6$ sel basis → <strong>degenerasi</strong>; nilai u-v tidak bisa dihitung semua. Isi satu sel kosong dengan alokasi
+          <strong>0 (ε)</strong> dan perlakukan sebagai sel basis, pilih sel yang tidak membentuk loop dengan sel basis lain (biasanya di tempat baris dan kolom habis bersamaan).</p>
+          <p style="margin-bottom:0">(b) Pada maksimasi, optimal bila semua $\bar c \le 0$. Masih ada yang positif → <strong>belum optimal</strong>; yang masuk adalah yang
+          <strong>paling positif (5)</strong>. Nilai 0 menandakan ada solusi optimal alternatif.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <h3 id="soal-heuristik">Heuristik</h3>
+
+    <article class="qcard" data-topic="heuristik" id="H1">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">H1</span><span class="tag">Konsep</span><span class="tag">3 menit</span></div>
+        <h3 style="font-size:1.1rem">Kenapa tidak dicoba semua saja?</h3></div>
+      <div class="qcard__body">
+        <p>Seorang manajer berkata, "Komputer kita cepat, coba saja semua rute untuk 20 toko." Komputer memeriksa $10^6$ rute per detik. Tanggapi.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">Banyak rute (titik awal tetap) $= (n-1)! = 19! \approx 1{,}2 \times 10^{17}$. Waktunya $\approx 1{,}2 \times 10^{11}$ detik
+          ≈ <strong>3.857 tahun</strong>. Inilah <em>ledakan kombinatorial</em>: menambah sedikit kota melipatgandakan waktu secara faktorial.
+          Karena itu dipakai heuristik — cepat dan "cukup bagus", walau tidak menjamin optimal.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="heuristik" id="H2">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">H2</span><span class="tag">Nearest neighbor</span><span class="tag">5 menit</span></div>
+        <h3 style="font-size:1.1rem">Rute tetangga terdekat</h3></div>
+      <div class="qcard__body">
+        <p>Jarak (simetris) antara depot 0 dan kota 1–4:</p>
+        <div class="tablewrap"><table class="mx">
+          <thead><tr><th></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+          <tbody>
+            <tr><th>0</th><td>0</td><td>12</td><td>10</td><td>19</td><td>8</td></tr>
+            <tr><th>1</th><td>12</td><td>0</td><td>3</td><td>7</td><td>2</td></tr>
+            <tr><th>2</th><td>10</td><td>3</td><td>0</td><td>6</td><td>20</td></tr>
+            <tr><th>3</th><td>19</td><td>7</td><td>6</td><td>0</td><td>4</td></tr>
+            <tr><th>4</th><td>8</td><td>2</td><td>20</td><td>4</td><td>0</td></tr>
+          </tbody>
+        </table></div>
+        <p>Buat rute dengan nearest neighbor mulai dari depot 0 dan hitung panjangnya.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p>Dari 0: terdekat 4 (8). Dari 4: kandidat 1 (2), 2 (20), 3 (4) → 1. Dari 1: 2 (3) atau 3 (7) → 2. Dari 2: tinggal 3 (6). Pulang 3 → 0 (19).</p>
+          <div class="seq"><span>0</span><span>4</span><span>1</span><span>2</span><span>3</span><span>0</span><em>8 + 2 + 3 + 6 + 19 = 38</em></div>
+          <p style="margin-bottom:0">Perhatikan langkah terakhir: karena serakah di awal, NN "terpaksa" pulang lewat jarak terjauh (19).</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="heuristik" id="H3">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">H3</span><span class="tag">2-opt</span><span class="tag">6 menit</span></div>
+        <h3 style="font-size:1.1rem">Perbaiki rute dengan 2-opt</h3></div>
+      <div class="qcard__body">
+        <p>Dari rute NN di H2 (0-4-1-2-3-0), balik urutan segmen kota 1-2-3. Berapa panjang rute baru? Apakah perbaikan diterima?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <div class="seq"><span>0</span><span>4</span><span class="hl">3</span><span class="hl">2</span><span class="hl">1</span><span>0</span><em>8 + 4 + 6 + 3 + 12 = 33</em></div>
+          <p style="margin-bottom:0">33 &lt; 38 → <strong>diterima</strong>. Ini memang langkah 2-opt terbaik dari rute NN. Optimum sejatinya 32 (0-2-1-3-4-0),
+          jadi satu langkah 2-opt sudah sangat dekat. Karena jaraknya simetris, membalik segmen tidak mengubah jarak di dalam segmen; yang berubah hanya dua sisi penghubungnya.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="heuristik" id="H4">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">H4</span><span class="tag">Operator</span><span class="tag">3 menit</span></div>
+        <h3 style="font-size:1.1rem">Swap atau relocation?</h3></div>
+      <div class="qcard__body">
+        <p>Dari rute [0, 1, 2, 3, 4, 0], tuliskan hasil (a) <em>swap</em> kota 1 dan 3, (b) <em>relocation</em> kota 1 ke setelah kota 3.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p>(a) Swap menukar posisi dua kota: <strong>[0, 3, 2, 1, 4, 0]</strong>.</p>
+          <p style="margin-bottom:0">(b) Relocation mencabut satu kota dan menyisipkannya di tempat lain: <strong>[0, 2, 3, 1, 4, 0]</strong>.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="heuristik" id="H5">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">H5</span><span class="tag">Konsep</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Best improvement vs first improvement</h3></div>
+      <div class="qcard__body">
+        <p>Jelaskan perbedaannya. Mengapa local search bisa berhenti di solusi yang bukan optimum global?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p><strong>Best improvement</strong> memeriksa <em>semua</em> tetangga lalu pindah ke yang terbaik (lebih lama per langkah, langkah lebih mantap).
+          <strong>First improvement</strong> langsung pindah ke tetangga pertama yang lebih baik (cepat per langkah, tetapi bisa lebih banyak langkah). Di slide: best → 39, first → 51.</p>
+          <p style="margin-bottom:0">Local search berhenti saat <strong>tidak ada tetangga yang lebih baik</strong>. Itu optimum <em>lokal</em> — terbaik di sekitarnya saja,
+          seperti pendaki di kabut yang mengira bukit kecil adalah puncak tertinggi. Solusinya: metaheuristik.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <h3 id="soal-metaheuristik">Metaheuristik</h3>
+
+    <article class="qcard" data-topic="metaheuristik" id="M1">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">M1</span><span class="tag">SA</span><span class="tag">3 menit</span></div>
+        <h3 style="font-size:1.1rem">Diterima atau ditolak?</h3></div>
+      <div class="qcard__body">
+        <p>Pada suhu $T = 10$, solusi saat ini berjarak 60 dan tetangganya 66. Bilangan acak $r = 0{,}62$. Apa keputusan SA?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">$\Delta = 6$, $P = e^{-6/10} = 0{,}5488$. Karena $r = 0{,}62 &gt; 0{,}5488$ → <strong>ditolak</strong>; solusi tetap 60.
+          Jika $r$ = 0,30, tetangga diterima walau lebih buruk.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="metaheuristik" id="M2">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">M2</span><span class="tag">SA</span><span class="tag">3 menit</span></div>
+        <h3 style="font-size:1.1rem">Pengaruh suhu</h3></div>
+      <div class="qcard__body">
+        <p>Untuk solusi yang lebih buruk 4 satuan, bandingkan peluang diterima pada $T = 20$ dan $T = 2$. Apa artinya bagi jalannya pencarian?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">$T = 20$: $e^{-0{,}2} = 0{,}8187$; $T = 2$: $e^{-2} = 0{,}1353$. Di awal (panas) SA sering menerima langkah buruk →
+          <strong>eksplorasi</strong> luas; di akhir (dingin) hampir hanya menerima perbaikan → <strong>eksploitasi</strong> di sekitar solusi bagus.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="metaheuristik" id="M3">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">M3</span><span class="tag">Jadwal pendinginan</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Berapa iterasi total?</h3></div>
+      <div class="qcard__body">
+        <p>$T_0 = 100$, $\alpha = 0{,}8$, berhenti bila $T &lt; 20$, 50 iterasi per level suhu. Berapa banyak level suhu dan total iterasinya?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">Suhu: 100; 80; 64; 51,2; 40,96; 32,77; 26,21; 20,97 → berikutnya 16,78 &lt; 20, berhenti. Ada <strong>8 level</strong>,
+          jadi $8 \times 50 = \mathbf{400}$ iterasi.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="metaheuristik" id="M4">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">M4</span><span class="tag">GA · dekoding</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Dekoding dan penalti</h3></div>
+      <div class="qcard__body">
+        <p>Masalah: maksimumkan $f(x) = \sin(x/4) + \cos(\pi x/8)$, $0 \le x \le 200$ bulat, kode biner 8 bit, penalti −100 untuk solusi tak layak, fitness $= f + 1000$.
+        Hitung fitness individu <code>00100000</code> dan jelaskan nasib <code>11010010</code>.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p><code>00100000</code> $= 32$ → $f = \sin 8 + \cos 4\pi = 0{,}9894 + 1 = 1{,}9894$, fitness $= 1001{,}9894$ (ini optimum yang ditemukan GA di slide).</p>
+          <p style="margin-bottom:0"><code>11010010</code> $= 128 + 64 + 16 + 2 = 210 &gt; 200$ → <strong>tak layak</strong>, mendapat penalti −100 sehingga fitness-nya jauh lebih kecil dan jarang terpilih jadi induk.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="metaheuristik" id="M5">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">M5</span><span class="tag">GA · operator</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Persilangan satu titik dan mutasi</h3></div>
+      <div class="qcard__body">
+        <p>Induk <code>10110010</code> dan <code>01101100</code> disilangkan dengan titik potong setelah bit ke-3. Tulis kedua anaknya.
+        Lalu bit ke-6 anak pertama dimutasi (bit flip).</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p>Anak 1 = <code>101</code> + <code>01100</code> = <code>10101100</code>; anak 2 = <code>011</code> + <code>10010</code> = <code>01110010</code>.</p>
+          <p style="margin-bottom:0">Bit ke-6 anak 1 adalah 1 → menjadi 0: <code>10101000</code>.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="metaheuristik" id="M6">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">M6</span><span class="tag">GA · seleksi</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Roda rolet</h3></div>
+      <div class="qcard__body">
+        <p>Empat individu dengan fitness 10, 20, 30, 40. Angka acak 0,45 dan 0,05 dibangkitkan. Siapa yang terpilih?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">Peluang = 0,1; 0,2; 0,3; 0,4 → kumulatif 0,1; 0,3; 0,6; 1,0. Angka 0,45 jatuh di (0,3; 0,6] → <strong>individu 3</strong>;
+          0,05 jatuh di [0; 0,1] → <strong>individu 1</strong>. Individu lemah tetap punya peluang — menjaga keragaman.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="metaheuristik" id="M7">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">M7</span><span class="tag">GA · permutasi</span><span class="tag">5 menit</span></div>
+        <h3 style="font-size:1.1rem">Persilangan berbasis posisi</h3></div>
+      <div class="qcard__body">
+        <p>P1 = [1, 2, 3, 4, 5, 6], P2 = [3, 6, 5, 2, 1, 4]. Pertahankan gen P1 di posisi ke-1, 3, dan 5; isi sisanya dari P2. Mengapa tidak memakai satu titik biasa?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p>Anak sementara [1, _, 3, _, 5, _]. Gen P2 berurutan yang belum ada: 6, 2, 4 → anak = <strong>[1, 6, 3, 2, 5, 4]</strong>.</p>
+          <p style="margin-bottom:0">Persilangan satu titik pada permutasi bisa menghasilkan kota ganda dan kota hilang (rute tidak sah). Operator berbasis posisi/PMX menjaga setiap kota muncul tepat sekali.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="metaheuristik" id="M8">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">M8</span><span class="tag">Klasifikasi</span><span class="tag">3 menit</span></div>
+        <h3 style="font-size:1.1rem">Taksonomi metaheuristik</h3></div>
+      <div class="qcard__body">
+        <p>Klasifikasikan SA, GA, ACO, dan Tabu Search menurut (i) solusi tunggal/populasi, (ii) deterministik/probabilistik, (iii) konstruksi/perbaikan.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <div class="tablewrap"><table>
+            <thead><tr><th>Metode</th><th>Tunggal / populasi</th><th>Det. / prob.</th><th>Konstruksi / perbaikan</th></tr></thead>
+            <tbody>
+              <tr><td>SA</td><td>Tunggal</td><td>Probabilistik</td><td>Perbaikan</td></tr>
+              <tr><td>GA</td><td>Populasi (evolusi)</td><td>Probabilistik</td><td>Perbaikan</td></tr>
+              <tr><td>ACO</td><td>Populasi (kawanan)</td><td>Probabilistik</td><td>Konstruksi</td></tr>
+              <tr><td>Tabu Search</td><td>Tunggal</td><td>Deterministik</td><td>Perbaikan</td></tr>
+            </tbody>
+          </table></div>
+        </div></details>
+      </div>
+    </article>
+
+    <h3 id="soal-klasifikasi">Klasifikasi &amp; prediksi</h3>
+
+    <article class="qcard" data-topic="klasifikasi" id="K1">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">K1</span><span class="tag">Konsep</span><span class="tag">3 menit</span></div>
+        <h3 style="font-size:1.1rem">Supervised atau unsupervised?</h3></div>
+      <div class="qcard__body">
+        <p>Tentukan jenisnya: (a) menebak apakah nasabah akan default dari data historis berlabel; (b) mengelompokkan pelanggan tanpa label;
+        (c) memperkirakan apakah pelanggan akan berhenti berlangganan bulan depan.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">(a) <strong>Supervised — klasifikasi</strong>. (b) <strong>Unsupervised — klaster</strong>. (c) <strong>Supervised — prediksi</strong>
+          (klasifikasi atas perilaku di masa depan).</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="klasifikasi" id="K2">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">K2</span><span class="tag">KNN</span><span class="tag">5 menit</span></div>
+        <h3 style="font-size:1.1rem">Tebak kelas titik baru</h3></div>
+      <div class="qcard__body">
+        <p>Data latih: P(1, 1) A, Q(5, 5) B, R(2, 5) A, S(6, 2) B, T(4, 1) A. Titik baru (4, 4). Tebak kelasnya untuk K = 1, 3, dan 5.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p>Jarak Euclidean: Q 1,41 (B); R 2,24 (A); S 2,83 (B); T 3,00 (A); P 4,24 (A).</p>
+          <p style="margin-bottom:0">K = 1 → <strong>B</strong>. K = 3 → Q, R, S = 2 B : 1 A → <strong>B</strong>. K = 5 → 3 A : 2 B → <strong>A</strong>. Pilihan K mengubah jawaban.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="klasifikasi" id="K3">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">K3</span><span class="tag">Logit</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Hitung peluang</h3></div>
+      <div class="qcard__body">
+        <p>Model logit: $z = -2 + 0{,}5x_1 + 1{,}2x_2$. Untuk $x_1 = 2$, $x_2 = 1$, berapa peluangnya dan apa prediksinya (ambang 0,5)? Tafsirkan koefisien $x_2$.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p>$z = -2 + 1 + 1{,}2 = 0{,}2$; $p = 1/(1+e^{-0{,}2}) = 0{,}5498 \ge 0{,}5$ → <strong>kelas 1</strong>.</p>
+          <p style="margin-bottom:0">Odds ratio $x_2 = e^{1{,}2} = 3{,}32$: setiap $x_2$ naik 1 satuan, odds kelas 1 menjadi 3,32 kali lipat (dengan $x_1$ tetap).</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="klasifikasi" id="K4">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">K4</span><span class="tag">Confusion matrix</span><span class="tag">5 menit</span></div>
+        <h3 style="font-size:1.1rem">Membaca hasil skrining penyakit</h3></div>
+      <div class="qcard__body">
+        <p>Model skrining: TP = 45, FN = 5, FP = 15, TN = 35. Hitung akurasi, presisi, dan recall. Berapa Type I dan Type II error? Mana yang lebih berbahaya di kasus ini?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p>Akurasi $= 80/100 = 80\%$; presisi $= 45/60 = 0{,}75$; recall $= 45/50 = 0{,}90$. Type I (FP) = 15, Type II (FN) = 5.</p>
+          <p style="margin-bottom:0">Pada skrining penyakit, <strong>FN lebih berbahaya</strong>: orang sakit dinyatakan sehat sehingga tidak ditangani. FP "hanya" berujung pemeriksaan lanjutan.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="klasifikasi" id="K5">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">K5</span><span class="tag">SVM &amp; Laplace</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Dua konsep singkat</h3></div>
+      <div class="qcard__body">
+        <p>(a) Apa yang dimaksimumkan SVM, dan apa yang terjadi bila data tidak bisa dipisah garis lurus?
+        (b) Sebuah daun pohon berisi 4 data macet dan 0 lancar. Berapa peluang macet dengan koreksi Laplace?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p>(a) SVM memaksimumkan <strong>margin</strong> (jarak dua garis sejajar pemisah); garis tengahnya jadi pemisah. Bila tak terpisah, titik yang salah sisi diberi
+          <strong>penalti (loss)</strong>, misalnya hinge loss, dan tujuannya menjadi meminimumkan total loss.</p>
+          <p style="margin-bottom:0">(b) $p = (n+1)/(n+m+2) = (4+1)/(4+0+2) = 5/6 = \mathbf{0{,}833}$, bukan 100% — karena buktinya baru 4 data.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <h3 id="soal-pohon">Pohon keputusan</h3>
+
+    <article class="qcard" data-topic="pohon" id="P1">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">P1</span><span class="tag">Impurity</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Tiga ukuran kekotoran</h3></div>
+      <div class="qcard__body">
+        <p>Sebuah simpul berisi 3 data kelas Ya dan 1 data kelas Tidak. Hitung Gini, entropi, dan classification error.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">Gini $= 1 - 0{,}75^2 - 0{,}25^2 = 0{,}375$. Entropi $= -0{,}75\log_2 0{,}75 - 0{,}25\log_2 0{,}25 = 0{,}311 + 0{,}5 = 0{,}811$.
+          Error $= 1 - 0{,}75 = 0{,}25$.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="pohon" id="P2">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">P2</span><span class="tag">Information gain</span><span class="tag">6 menit</span></div>
+        <h3 style="font-size:1.1rem">Pilih atribut pemisah</h3></div>
+      <div class="qcard__body">
+        <p>Induk: 5 Ya, 5 Tidak. Atribut A memecah menjadi (4 Ya, 1 Tidak) dan (1 Ya, 4 Tidak). Atribut B memecah menjadi (5 Ya, 3 Tidak) dan (0 Ya, 2 Tidak).
+        Hitung information gain keduanya.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p>Entropi induk = 1. A: tiap anak entropi 0,722 → tertimbang 0,722 → gain $= \mathbf{0{,}278}$.</p>
+          <p>B: anak (5, 3) entropi 0,954, anak (0, 2) murni → tertimbang $0{,}8 \times 0{,}954 = 0{,}764$ → gain $= \mathbf{0{,}236}$.</p>
+          <p style="margin-bottom:0">Pilih <strong>A</strong>. Walau B punya satu anak murni, anak itu kecil; A memurnikan kedua anak dengan cukup baik.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="pohon" id="P3">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">P3</span><span class="tag">Gain ratio</span><span class="tag">3 menit</span></div>
+        <h3 style="font-size:1.1rem">Jebakan atribut ID</h3></div>
+      <div class="qcard__body">
+        <p>Mengapa atribut "nomor ID pelanggan" mendapat information gain maksimum, dan bagaimana gain ratio mengatasinya?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">Setiap ID unik membentuk anak berisi 1 data — pasti murni, sehingga entropi anak 0 dan gain maksimum. Tetapi aturan itu tidak berguna untuk pelanggan baru.
+          Gain ratio membagi gain dengan <strong>SplitINFO</strong>, yang besar bila data dipecah menjadi banyak kelompok kecil; contoh 20 data: SplitINFO ID = 4,32
+          sehingga gain ratio-nya turun (0,23) dan kalah dari atribut yang masuk akal.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="pohon" id="P4">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">P4</span><span class="tag">Error pesimistis</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Pohon besar atau kecil?</h3></div>
+      <div class="qcard__body">
+        <p>Dari 200 data latih, pohon A (12 daun) salah 8 data; pohon B (5 daun) salah 11 data. Pohon mana yang dipilih menurut pendekatan pesimistis?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">A: $(8 + 12 \times 0{,}5)/200 = 7\%$. B: $(11 + 5 \times 0{,}5)/200 = 6{,}75\%$. Pilih <strong>B</strong> — walau error latihnya lebih besar,
+          ia lebih sederhana (sejalan dengan Occam's razor).</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="pohon" id="P5">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">P5</span><span class="tag">Post-pruning</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Pangkas atau tidak?</h3></div>
+      <div class="qcard__body">
+        <p>Sebuah sub-pohon dengan 3 daun salah menebak 4 dari 20 data. Jika diganti satu daun (kelas mayoritas), ia salah 6 dari 20. Pangkas?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">Sub-pohon: $(4 + 3 \times 0{,}5)/20 = 5{,}5/20$. Daun: $(6 + 0{,}5)/20 = 6{,}5/20$. Sub-pohon lebih baik → <strong>jangan dipangkas</strong>.
+          (Bandingkan contoh slide 65 yang hasilnya justru dipangkas.)</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="pohon" id="P6">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">P6</span><span class="tag">Overfitting</span><span class="tag">3 menit</span></div>
+        <h3 style="font-size:1.1rem">Akurasi latih 99%, uji 70%</h3></div>
+      <div class="qcard__body">
+        <p>Apa diagnosis untuk pohon dengan akurasi data latih 99% tetapi data uji 70%? Sebutkan dua cara mengatasinya.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0"><strong>Overfitting</strong>: pohon menghafal data latih (termasuk noise). Atasi dengan <strong>pre-pruning</strong> (batasi kedalaman,
+          minimal jumlah data per simpul) atau <strong>post-pruning</strong> (pangkas sub-pohon bila error generalisasi membaik), serta tambah data latih.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <h3 id="soal-ann">Jaringan saraf tiruan</h3>
+
+    <article class="qcard" data-topic="ann" id="A1">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">A1</span><span class="tag">Neuron</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Output satu neuron</h3></div>
+      <div class="qcard__body">
+        <p>Input $(2, -1)$, bobot $(0{,}4;\ 0{,}3)$, bias $-0{,}2$. Hitung net, lalu output dengan hard limit, log-sigmoid, tan-sigmoid, dan ReLU.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">net $= 0{,}8 - 0{,}3 - 0{,}2 = 0{,}3$. Hard limit → <strong>1</strong>; log-sigmoid $= 1/(1+e^{-0{,}3}) = \mathbf{0{,}5744}$;
+          tan-sigmoid $= \tanh 0{,}3 = \mathbf{0{,}2913}$; ReLU $= \mathbf{0{,}3}$.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="ann" id="A2">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">A2</span><span class="tag">Konsep</span><span class="tag">3 menit</span></div>
+        <h3 style="font-size:1.1rem">Dari otak ke ANN</h3></div>
+      <div class="qcard__body">
+        <p>Pasangkan dendrit, soma, akson, dan sinapsis dengan komponen ANN. Di bagian mana "pengetahuan" ANN disimpan?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">Dendrit → input; soma → penjumlahan + aktivasi; akson → output; sinapsis → bobot. Pengetahuan disimpan di <strong>bobot</strong>,
+          dan diperoleh lewat proses <strong>belajar</strong> dari contoh.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="ann" id="A3">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">A3</span><span class="tag">Logika</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">AND, OR, dan XOR</h3></div>
+      <div class="qcard__body">
+        <p>Neuron hard limit dengan bobot (1, 1) dan bias −1,5. Fungsi logika apa yang dihitungnya? Bias berapa yang membuatnya menjadi OR? Bisakah satu neuron menghitung XOR?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p>net untuk (0,0), (0,1), (1,0), (1,1) = −1,5; −0,5; −0,5; 0,5 → output 0, 0, 0, 1 = <strong>AND</strong>. Dengan bias −0,5: −0,5; 0,5; 0,5; 1,5 → 0, 1, 1, 1 = <strong>OR</strong>.</p>
+          <p style="margin-bottom:0">XOR <strong>tidak bisa</strong> dengan satu neuron karena tidak terpisah secara linear (Minsky &amp; Papert). Perlu hidden layer, seperti jaringan 2-2-1 di slide.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="ann" id="A4">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">A4</span><span class="tag">Backpropagation</span><span class="tag">5 menit</span></div>
+        <h3 style="font-size:1.1rem">Satu pembaruan bobot</h3></div>
+      <div class="qcard__body">
+        <p>Neuron output (log-sigmoid) menghasilkan $y = 0{,}8$, target $t = 1$. Input dari neuron hidden $y_j = 0{,}6$, laju belajar $\eta = 0{,}5$. Hitung $\delta$ dan $\Delta w$.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">$\delta = y(1-y)(t-y) = 0{,}8 \times 0{,}2 \times 0{,}2 = 0{,}032$. $\Delta w = \eta\,\delta\,y_j = 0{,}5 \times 0{,}032 \times 0{,}6 = \mathbf{0{,}0096}$.
+          Bobot naik sedikit karena output masih di bawah target.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="ann" id="A5">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">A5</span><span class="tag">Desain &amp; pelatihan</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Berapa hidden node?</h3></div>
+      <div class="qcard__body">
+        <p>Seorang mahasiswa memakai 4 hidden layer dengan 200 node masing-masing, dan error latihnya hampir nol. Apa komentarmu?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">Rawan <strong>overtraining</strong>: jaringan menghafal keanehan data latih dan buruk di data uji. Slide menyarankan tiga lapis (input–hidden–output)
+          hampir selalu cukup, dan jumlah hidden node dimulai dari sedikit lalu ditambah. Nilai model dengan <strong>data uji terpisah</strong>, bukan error latih.
+          Ingat juga backprop bisa terjebak minimum lokal.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <h3 id="soal-klaster">Analisis klaster</h3>
+
+    <article class="qcard" data-topic="klaster" id="C1">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">C1</span><span class="tag">Konsep</span><span class="tag">3 menit</span></div>
+        <h3 style="font-size:1.1rem">Klaster, faktor, atau diskriminan?</h3></div>
+      <div class="qcard__body">
+        <p>Tentukan analisisnya: (a) meringkas 25 pertanyaan kuesioner menjadi beberapa dimensi; (b) menempatkan pemohon bantuan baru ke golongan yang sudah ada;
+        (c) mencari segmen pelanggan dari data transaksi.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">(a) <strong>Faktor</strong> (mengelompokkan variabel). (b) <strong>Diskriminan</strong> (kelompok sudah ada). (c) <strong>Klaster</strong> (mengelompokkan objek, kelompok belum diketahui).</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="klaster" id="C2">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">C2</span><span class="tag">Standardisasi</span><span class="tag">3 menit</span></div>
+        <h3 style="font-size:1.1rem">Pendapatan vs umur</h3></div>
+      <div class="qcard__body">
+        <p>Nasabah dikelompokkan berdasarkan pendapatan (Rp juta per tahun, 50–900) dan umur (20–65 tahun). Apa yang terjadi bila tidak distandardisasi?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">Selisih pendapatan (ratusan) jauh lebih besar dari selisih umur (puluhan), sehingga jarak Euclidean hampir hanya ditentukan pendapatan —
+          umur seolah tidak dipakai. Ubah ke nilai $z = (x - \bar x)/s$ agar kedua variabel punya bobot setara.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="klaster" id="C3">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">C3</span><span class="tag">Linkage</span><span class="tag">7 menit</span></div>
+        <h3 style="font-size:1.1rem">Agglomerative tiga cara</h3></div>
+      <div class="qcard__body">
+        <p>Jarak: AB = 2, AC = 6, AD = 10, BC = 5, BD = 9, CD = 4. Lakukan klaster agglomerative dengan single, complete, dan average linkage. Pada jarak berapa penggabungan terakhir terjadi?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p>Semua metode: gabung A–B dulu (2). Lalu jarak {A,B} ke C dan D:</p>
+          <div class="tablewrap"><table class="mx">
+            <thead><tr><th>Metode</th><th>{AB}–C</th><th>{AB}–D</th><th>C–D</th><th>Gabung kedua</th><th>Gabung terakhir {AB}–{CD}</th></tr></thead>
+            <tbody>
+              <tr><td>Single</td><td>5</td><td>9</td><td>4</td><td>C–D (4)</td><td>min(6, 10, 5, 9) = <strong>5</strong></td></tr>
+              <tr><td>Complete</td><td>6</td><td>10</td><td>4</td><td>C–D (4)</td><td>max = <strong>10</strong></td></tr>
+              <tr><td>Average</td><td>5,5</td><td>9,5</td><td>4</td><td>C–D (4)</td><td>(6 + 10 + 5 + 9)/4 = <strong>7,5</strong></td></tr>
+            </tbody>
+          </table></div>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="klaster" id="C4">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">C4</span><span class="tag">K-means</span><span class="tag">7 menit</span></div>
+        <h3 style="font-size:1.1rem">Jalankan k-means</h3></div>
+      <div class="qcard__body">
+        <p>Titik A(1, 2), B(2, 2), C(8, 8), D(9, 7), E(5, 5). $k = 2$, sentroid awal A dan C. Jalankan k-means sampai stabil dan hitung SSE-nya.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <ol class="steps">
+            <li>Alokasi: B → A (1,00 vs 8,49); D → C (9,43 vs 1,41); E → C (5,00 vs 4,24). K1 = {A, B}, K2 = {C, D, E}.</li>
+            <li>Sentroid baru: C1 = (1,5; 2), C2 = (7,33; 6,67).</li>
+            <li>Cek ulang: E 4,61 ke C1 vs 2,87 ke C2 → tetap. Tidak ada yang pindah → <strong>selesai</strong>.</li>
+          </ol>
+          <p style="margin-bottom:0">SSE $= 0{,}5$ (K1) $+ 13{,}33$ (K2) $= \mathbf{13{,}83}$. E adalah anggota yang paling "jauh" dari pusatnya.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="klaster" id="C5">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">C5</span><span class="tag">Jumlah klaster</span><span class="tag">3 menit</span></div>
+        <h3 style="font-size:1.1rem">Membaca grafik siku</h3></div>
+      <div class="qcard__body">
+        <p>SSE untuk $k = 1$ sampai 6: 150, 80, 30, 25, 22, 20. Berapa $k$ yang disarankan? Mengapa tidak memilih $k = 6$ yang SSE-nya terkecil?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">Penurunan: 70, 50, 5, 3, 2 → setelah $k = 3$ penurunannya kecil sekali → <strong>siku di $k = 3$</strong>. SSE pasti turun bila klaster ditambah
+          (bahkan 0 bila tiap objek jadi klaster sendiri), jadi SSE terkecil bukan tujuan; yang dicari keseimbangan antara kekompakan dan kesederhanaan, plus makna bisnisnya.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="klaster" id="C6">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">C6</span><span class="tag">Hierarkis vs k-means</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Kenapa hasil k-means bisa berbeda-beda?</h3></div>
+      <div class="qcard__body">
+        <p>Dua orang menjalankan k-means ($k = 3$) pada data yang sama dan mendapat klaster berbeda. Jelaskan penyebab dan solusinya.
+        Apa perbedaan mendasar k-means dengan klaster hierarkis dalam menentukan jumlah klaster?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p>Hasil k-means bergantung pada <strong>sentroid awal</strong> dan hanya menjamin optimum lokal (contoh Sharma: SSE 183 vs 15). Solusi: jalankan beberapa kali dengan awal berbeda
+          dan pilih SSE terkecil, atau pakai <strong>k-means++</strong> (sentroid awal dipilih saling berjauhan, peluang ∝ $D(x)^2$).</p>
+          <p style="margin-bottom:0">K-means: $k$ ditentukan <strong>di awal</strong>. Hierarkis: jumlah klaster dipilih <strong>setelahnya</strong> dengan memotong dendrogram.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <h3 id="soal-python">Python</h3>
+
+    <article class="qcard" data-topic="python" id="Y1">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">Y1</span><span class="tag">Alur kerja</span><span class="tag">3 menit</span></div>
+        <h3 style="font-size:1.1rem">Urutkan langkahnya</h3></div>
+      <div class="qcard__body">
+        <p>Urutkan: (a) hitung akurasi di data test; (b) bagi data menjadi training dan test; (c) muat dan eksplorasi data; (d) latih model; (e) tangani nilai kosong dan normalisasi; (f) prediksi data baru.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0"><strong>c → e → b → d → a → f</strong>. Catatan: idealnya parameter normalisasi dihitung dari data training saja agar data test tidak "bocor".</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="python" id="Y2">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">Y2</span><span class="tag">Decision tree</span><span class="tag">3 menit</span></div>
+        <h3 style="font-size:1.1rem">Arti <code>max_depth = 3</code></h3></div>
+      <div class="qcard__body">
+        <p>Pada kasus diabetes, pohon dibatasi kedalaman 3 dan akurasinya 77,06%. Apa fungsi pembatasan itu, dan apa yang mungkin terjadi bila kedalaman tidak dibatasi?</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p style="margin-bottom:0">Itu <strong>pre-pruning</strong>: pohon maksimal 3 tingkat pertanyaan, sehingga sederhana, mudah dibaca, dan tidak menghafal data. Tanpa batas,
+          akurasi data latih bisa mendekati 100%, tetapi akurasi data test kemungkinan turun (overfitting).</p>
+        </div></details>
+      </div>
+    </article>
+
+    <article class="qcard" data-topic="python" id="Y3">
+      <div class="qcard__h"><div class="qcard__meta"><span class="qcard__no">Y3</span><span class="tag">K-means</span><span class="tag">4 menit</span></div>
+        <h3 style="font-size:1.1rem">Persiapan data segmentasi bank</h3></div>
+      <div class="qcard__body">
+        <p>Jelaskan fungsi <code>nan_to_num</code>, normalisasi, dan k-means++ pada kasus segmentasi nasabah. Sebutkan satu kelemahan mengganti NA dengan nol.</p>
+        <details class="solve"><summary>Lihat pembahasan</summary><div class="inner">
+          <p><code>nan_to_num</code> mengganti nilai kosong dengan 0 agar jarak bisa dihitung; normalisasi menyamakan skala 8 variabel; k-means++ memilih sentroid awal yang saling berjauhan
+          sehingga hasil lebih stabil.</p>
+          <p style="margin-bottom:0">Kelemahan: 0 bisa disalahartikan sebagai nilai sungguhan (misalnya pendapatan 0), sehingga nasabah dengan data kosong bisa terkumpul di klaster yang salah.
+          Alternatifnya mengisi dengan rata-rata/median.</p>
+        </div></details>
+      </div>
+    </article>
+
+    <div class="box box--tips">
+      <div class="box__t">Strategi menjawab soal UAS</div>
+      <ul style="margin-bottom:0">
+        <li>Tulis <strong>rumus</strong> dulu, lalu substitusi angka — nilai proses tetap didapat walau ada salah hitung.</li>
+        <li>Selalu tutup dengan <strong>kalimat kesimpulan</strong> ("jadi rute terbaik …", "jadi atribut B dipilih karena …").</li>
+        <li>Untuk soal "mengapa", jawab dengan pola: <em>masalahnya apa → metode ini mengatasinya bagaimana → kekurangannya apa</em>.</li>
+      </ul>
+    </div>
+
+    <nav class="pagenav" aria-label="Navigasi halaman">
+      <a href="python.html"><span>Sebelumnya</span><b>← Analitika dengan Python</b></a>
+      <a class="next" href="rumus.html"><span>Selanjutnya</span><b>Ringkasan kilat →</b></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer__in">
+    <div><h4>Riset Operasi</h4><ul>
+      <li><a href="transportasi.html">Masalah transportasi</a></li>
+      <li><a href="heuristik.html">Heuristik &amp; local search</a></li>
+      <li><a href="metaheuristik.html">Simulated annealing &amp; GA</a></li>
+    </ul></div>
+    <div><h4>Analitika Data</h4><ul>
+      <li><a href="klasifikasi.html">Klasifikasi &amp; prediksi</a></li>
+      <li><a href="pohon.html">Pohon keputusan</a></li>
+      <li><a href="ann.html">Jaringan saraf tiruan</a></li>
+      <li><a href="klaster.html">Analisis klaster</a></li>
+      <li><a href="python.html">Analitika dengan Python</a></li>
+    </ul></div>
+    <div><h4>Belajar</h4><ul>
+      <li><a href="latihan.html">Latihan soal &amp; pembahasan</a></li>
+      <li><a href="rumus.html">Ringkasan kilat &amp; koreksi slide</a></li>
+      <li><a href="index.html">Beranda &amp; peta materi</a></li>
+    </ul></div>
+  </div>
+  <div class="footer__bot">
+    <span>Rangkuman UAS · Riset Operasi &amp; Analitika Data</span>
+    <span>Angka contoh dihitung ulang dengan Python</span>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" type="button" aria-label="Kembali ke atas">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous" referrerpolicy="no-referrer" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+<script src="assets/app.js?v=2"></script>
+</body>
+</html>

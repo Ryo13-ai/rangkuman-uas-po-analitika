@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pohon Keputusan (Decision Tree)</title>
+<meta name="claude:search" content="Algoritma Hunt, Gini, entropi, galat klasifikasi, information gain, gain ratio, overfitting, pruning, dan nilai hilang pada pohon keputusan. Bagian dari situs rangkuman belajar UAS berbahasa Indonesia dengan penjelasan sederhana, analogi, contoh angka langkah demi langkah, dan latihan soal. Tampil sebagai artikel dengan daftar isi samping, kotak penjelasan berwarna, tabel, dan diagram.">
+<meta name="description" content="Algoritma Hunt, Gini, entropi, galat klasifikasi, information gain, gain ratio, overfitting, pruning, dan nilai hilang pada pohon keputusan.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d4ed8'/><path d='M27 70L50 29L73 63Z' stroke='white' stroke-width='7' fill='none' stroke-linejoin='round'/><circle cx='27' cy='70' r='9' fill='white'/><circle cx='50' cy='29' r='9' fill='white'/><circle cx='73' cy='63' r='9' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body class="c-ad">
+<a class="skip" href="#content">Lompat ke konten</a>
+<div class="readbar" id="readbar"></div>
+
+<header class="topbar">
+  <div class="topbar__in">
+    <a class="brand" href="index.html">
+      <span class="brand__mark">UAS</span>
+      <span>Rangkuman UAS <span class="brand__sub">· Riset Operasi &amp; Analitika Data</span></span>
+    </a>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <a href="index.html">Beranda</a>
+      <a href="transportasi.html">Transportasi</a>
+      <a href="heuristik.html">Heuristik</a>
+      <a href="metaheuristik.html">Metaheuristik</a>
+      <a href="klasifikasi.html">Klasifikasi</a>
+      <a href="pohon.html" aria-current="page">Pohon</a>
+      <a href="ann.html">ANN</a>
+      <a href="klaster.html">Klaster</a>
+      <a href="python.html">Python</a>
+      <a href="latihan.html">Latihan</a>
+      <a href="rumus.html">Ringkasan</a>
+      <button class="iconbtn" id="themeToggle" type="button" aria-label="Ganti tema"></button>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+  <details class="toc__wrap" open>
+    <summary>Daftar isi halaman</summary>
+    <aside class="toc">
+      <div class="toc__title">Di halaman ini</div>
+      <nav id="toc" aria-label="Daftar isi"></nav>
+    </aside>
+  </details>
+
+  <main class="content" id="content">
+    <div class="phero">
+      <div class="phero__eyebrow">Analitika Data · Minggu 10 · Decision Tree</div>
+      <h1>Pohon keputusan: main tebak-tebakan dengan pertanyaan terbaik</h1>
+      <p class="phero__lead">
+        Ingat permainan "tebak siapa" — kamu bertanya <em>"pakai kacamata?"</em>, <em>"rambutnya pirang?"</em> sampai jawabannya ketemu.
+        Pohon keputusan melakukan hal yang sama: memilih <strong>pertanyaan yang paling banyak memilah</strong> data,
+        lalu bertanya lagi di setiap cabang sampai tiap kelompok berisi satu kelas saja.
+      </p>
+      <div class="phero__meta">
+        <span class="chip"><strong>Hunt's</strong> algorithm</span>
+        <span class="chip">Gini · Entropi · Error</span>
+        <span class="chip">Information gain &amp; gain ratio</span>
+        <span class="chip">Overfitting &amp; pruning</span>
+      </div>
+    </div>
+
+    <h2 id="apa">Apa itu pohon keputusan?</h2>
+    <div class="q4">
+      <div><div class="q4__k" data-i="1">Apa itu?</div>
+        <p>Model klasifikasi berbentuk pohon terbalik: <strong>simpul</strong> berisi pertanyaan tentang satu atribut,
+        <strong>cabang</strong> berisi jawabannya, dan <strong>daun</strong> berisi kelas tebakan.</p></div>
+      <div><div class="q4__k" data-i="2">Untuk apa?</div>
+        <p>Klasifikasi yang hasilnya harus <strong>bisa dijelaskan</strong>: persetujuan kredit, deteksi penipuan pajak,
+        diagnosis diabetes (contoh Python), dan sebagainya.</p></div>
+      <div><div class="q4__k" data-i="3">Kenapa perlu?</div>
+        <p>Murah dibangun, sangat cepat menebak data baru, mudah dibaca untuk pohon yang kecil, dan akurasinya
+        sebanding dengan metode lain pada banyak data sederhana.</p></div>
+      <div><div class="q4__k" data-i="4">Bagaimana caranya?</div>
+        <p>Strategi <strong>rakus (greedy)</strong>: di setiap simpul, pilih atribut yang membuat anak-anaknya
+        paling <em>murni</em>; ulangi di tiap cabang; berhenti saat murni atau tak bisa dipecah lagi.</p></div>
+    </div>
+
+    <h2 id="contoh">Contoh: menebak wajib pajak yang curang</h2>
+    <p>Data latih di slide berisi 10 wajib pajak. Atributnya <em>Refund</em> (pernah minta restitusi pajak — kategorik),
+    <em>status pernikahan</em> (kategorik), dan <em>penghasilan kena pajak</em> (kontinu). Kelasnya: <strong>Cheat</strong> (curang) ya/tidak.</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Tid</th><th>Refund</th><th>Status</th><th>Penghasilan</th><th>Cheat</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Yes</td><td>Single</td><td>125K</td><td>No</td></tr>
+          <tr><td>2</td><td>No</td><td>Married</td><td>100K</td><td>No</td></tr>
+          <tr><td>3</td><td>No</td><td>Single</td><td>70K</td><td>No</td></tr>
+          <tr><td>4</td><td>Yes</td><td>Married</td><td>120K</td><td>No</td></tr>
+          <tr><td>5</td><td>No</td><td>Divorced</td><td>95K</td><td class="hl">Yes</td></tr>
+          <tr><td>6</td><td>No</td><td>Married</td><td>60K</td><td>No</td></tr>
+          <tr><td>7</td><td>Yes</td><td>Divorced</td><td>220K</td><td>No</td></tr>
+          <tr><td>8</td><td>No</td><td>Single</td><td>85K</td><td class="hl">Yes</td></tr>
+          <tr><td>9</td><td>No</td><td>Married</td><td>75K</td><td>No</td></tr>
+          <tr><td>10</td><td>No</td><td>Single</td><td>90K</td><td class="hl">Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="fig">
+      <svg viewBox="0 0 600 272" role="img" aria-label="Pohon keputusan Refund, status pernikahan, penghasilan">
+        <path class="ln" d="M300 43 L160 86 M420 115 L320 160 M320 190 L240 231 M320 190 L400 231"/>
+        <path d="M300 43 L420 85 M420 115 L520 161" stroke="var(--accent)" stroke-width="3" fill="none"/>
+        <rect class="nd-a" x="255" y="13" width="90" height="30" rx="6"/><text class="tx" x="300" y="32" text-anchor="middle" font-weight="700">Refund?</text>
+        <rect class="nd-a" x="375" y="85" width="90" height="30" rx="6"/><text class="tx" x="420" y="104" text-anchor="middle" font-weight="700">Status?</text>
+        <rect class="nd-a" x="270" y="160" width="100" height="30" rx="6"/><text class="tx" x="320" y="179" text-anchor="middle" font-weight="700">Penghasilan?</text>
+        <rect class="nd-g" x="130" y="86" width="60" height="28" rx="14"/><text class="tx" x="160" y="104" text-anchor="middle">NO</text>
+        <rect class="nd-g" x="490" y="161" width="60" height="28" rx="14"/><text class="tx" x="520" y="179" text-anchor="middle" font-weight="700">NO</text>
+        <rect class="nd-g" x="210" y="231" width="60" height="28" rx="14"/><text class="tx" x="240" y="249" text-anchor="middle">NO</text>
+        <rect class="nd-r" x="370" y="231" width="60" height="28" rx="14"/><text class="tx" x="400" y="249" text-anchor="middle">YES</text>
+        <text class="tx-s" x="222" y="58" text-anchor="end">Yes</text>
+        <text class="tx-s" x="372" y="58">No</text>
+        <text class="tx-s" x="362" y="142" text-anchor="end">Single, Divorced</text>
+        <text class="tx-s" x="478" y="142">Married</text>
+        <text class="tx-s" x="270" y="214" text-anchor="end">&lt; 80K</text>
+        <text class="tx-s" x="370" y="214">≥ 80K</text>
+      </svg>
+      <div class="fig__cap"><b>Model pohon dari data di atas.</b> Kotak = pertanyaan (atribut pemisah), lonjong = daun (kelas).
+        Jalur tebal: data uji <em>Refund = No, Married, 80K</em> → mulai dari akar → Refund No → Status Married → <b>Cheat = No</b>.
+        Pohon lain (misalnya Status di akar) juga bisa cocok dengan data yang sama — pohon tidak unik.</div>
+    </div>
+
+    <h2 id="hunt">Hunt's algorithm: cara pohon tumbuh</h2>
+    <p>Algoritma paling awal (dasar dari CART, ID3, C4.5, SLIQ, SPRINT). Misalkan $D_t$ = kumpulan data latih yang sampai di simpul $t$:</p>
+    <ol class="steps">
+      <li>Jika semua data di $D_t$ <strong>satu kelas</strong> $y_t$ → $t$ jadi <strong>daun</strong> berlabel $y_t$.</li>
+      <li>Jika $D_t$ <strong>kosong</strong> → $t$ jadi daun berlabel kelas <em>default</em> $y_d$.</li>
+      <li>Jika $D_t$ berisi <strong>lebih dari satu kelas</strong> → pilih atribut uji, pecah data menjadi subset yang lebih kecil, lalu
+        terapkan prosedur yang sama ke tiap subset (rekursif).</li>
+    </ol>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Tahap</th><th>Yang terjadi pada data wajib pajak</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>Semua 10 data di satu simpul: 3 Yes, 7 No → tebakan sementara "No"</td><td>campur → pecah</td></tr>
+          <tr><td>1</td><td>Pecah dengan <strong>Refund</strong>: Yes → {1, 4, 7} semuanya No</td><td class="opt">murni → daun NO</td></tr>
+          <tr><td></td><td>Refund No → {2, 3, 5, 6, 8, 9, 10}: 3 Yes, 4 No</td><td>campur → pecah</td></tr>
+          <tr><td>2</td><td>Pecah dengan <strong>Status</strong>: Married → {2, 6, 9} semuanya No</td><td class="opt">murni → daun NO</td></tr>
+          <tr><td></td><td>Single/Divorced → {3, 5, 8, 10}: 3 Yes, 1 No</td><td>campur → pecah</td></tr>
+          <tr><td>3</td><td>Pecah dengan <strong>Penghasilan</strong>: &lt; 80K → {3} No; ≥ 80K → {5, 8, 10} semuanya Yes</td><td class="opt">murni → selesai</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Saat membangun pohon ada tiga keputusan yang harus diambil: <strong>(1)</strong> bagaimana menulis kondisi uji,
+    <strong>(2)</strong> bagaimana memilih pemisah terbaik, <strong>(3)</strong> kapan berhenti memecah.</p>
+
+    <h2 id="cara-split">1 · Bentuk kondisi uji</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Jenis atribut</th><th>Contoh</th><th>Cara memecah</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Nominal</strong></td><td>Jenis mobil: keluarga, sport, mewah</td><td><em>Multi-way</em> (satu cabang per nilai) atau <em>biner</em> (gabungkan nilai jadi dua kelompok)</td></tr>
+          <tr><td><strong>Ordinal</strong></td><td>Ukuran: kecil, sedang, besar</td><td>Sama, tetapi pengelompokan harus menjaga urutan ({kecil, sedang} vs {besar} boleh; {kecil, besar} vs {sedang} tidak)</td></tr>
+          <tr><td><strong>Kontinu</strong></td><td>Penghasilan</td><td><em>Diskretisasi</em> menjadi kategori (sekali di awal, atau dinamis: interval sama, frekuensi sama, klaster), atau <em>keputusan biner</em> $A &lt; v$ vs $A \ge v$ dengan mencoba semua titik potong</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="impurity">2 · Memilih pemisah terbaik: ukur "kekotoran"</h2>
+    <p>Simpul yang isinya <strong>satu kelas saja</strong> (homogen) lebih disukai. Maka kita perlu ukuran <em>impurity</em>
+    (kekotoran/ketidakmurnian): makin campur, makin besar.</p>
+    <div class="box box--rumus">
+      <div class="box__t">Tiga ukuran impurity di simpul $t$</div>
+      $$\text{Gini}(t) = 1 - \sum_j p(j\,|\,t)^2 \qquad
+        \text{Entropi}(t) = -\sum_j p(j\,|\,t)\log_2 p(j\,|\,t) \qquad
+        \text{Error}(t) = 1 - \max_j p(j\,|\,t)$$
+      <p style="margin:.3rem 0 0">$p(j\,|\,t)$ = proporsi kelas $j$ di simpul $t$. Ketiganya bernilai <strong>0 bila murni</strong> dan
+      <strong>maksimum bila kelas terbagi rata</strong> (2 kelas: Gini 0,5, entropi 1, error 0,5).</p>
+    </div>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Isi simpul (C1, C2)</th><th>Gini</th><th>Entropi</th><th>Error</th><th>Artinya</th></tr></thead>
+        <tbody>
+          <tr><td>(0, 6)</td><td>0</td><td>0</td><td>0</td><td>murni sempurna</td></tr>
+          <tr><td>(1, 5)</td><td>$1 - (\tfrac16)^2 - (\tfrac56)^2 = 0{,}278$</td><td>0,650</td><td>$1 - \tfrac56 = 0{,}167$</td><td>cukup murni</td></tr>
+          <tr><td>(2, 4)</td><td>0,444</td><td>0,918</td><td>0,333</td><td>campur</td></tr>
+          <tr><td>(3, 3)</td><td>0,500</td><td>1,000</td><td>0,500</td><td>paling campur</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box--koreksi">
+      <div class="box__t">Koreksi slide 43 (entropi)</div>
+      <p style="margin-bottom:0">Tertulis $-(1/6)\log_2(1/6) - (5/6)\log_2(1/6)$. Suku kedua seharusnya $(5/6)\log_2(5/6)$.
+      Hasil 0,65 di slide sudah benar.</p>
+    </div>
+
+    <h3 id="gini-split">Kualitas sebuah pemisahan = rata-rata tertimbang</h3>
+    <div class="box box--rumus">
+      $$\text{Gini}_{\text{split}} = \sum_{i=1}^{k}\frac{n_i}{n}\,\text{Gini}(i) \qquad \text{Gain} = M_0 - M_{\text{anak}}$$
+      <p style="margin:.3rem 0 0">$n_i$ = banyak data di anak ke-$i$, $n$ = banyak data di induk. Pilih pemisah dengan $M_{\text{anak}}$ <strong>terkecil</strong>
+      (= penurunan kekotoran terbesar). Anak yang <strong>besar dan murni</strong> paling dicari.</p>
+    </div>
+    <p><strong>Contoh (slide 38):</strong> induk berisi 12 data, C1 = 6 dan C2 = 6 → Gini induk = 0,5. Ada dua atribut biner:</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Atribut</th><th>Anak N1 (C1, C2)</th><th>Gini N1</th><th>Anak N2 (C1, C2)</th><th>Gini N2</th><th>Gini tertimbang</th><th>Gain</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>(4, 3)</td><td>0,490</td><td>(2, 3)</td><td>0,480</td><td>$\tfrac{7}{12}(0{,}490) + \tfrac{5}{12}(0{,}480) = 0{,}486$</td><td>0,014</td></tr>
+          <tr><td>B</td><td>(5, 2)</td><td>0,408</td><td>(1, 4)</td><td>0,320</td><td class="hl">$\tfrac{7}{12}(0{,}408) + \tfrac{5}{12}(0{,}320) = 0{,}371$</td><td class="opt">0,129</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Atribut <strong>B</strong> dipilih karena Gini anaknya lebih kecil (lebih murni).</p>
+    <div class="box box--koreksi">
+      <div class="box__t">Koreksi slide 38 (Gini atribut B)</div>
+      <p style="margin-bottom:0">Slide menulis $1 - (5/6)^2 - (2/6)^2 = 0{,}194$ dan $1 - (1/6)^2 - (4/6)^2 = 0{,}528$, hasil tertimbang 0,333.
+      Penyebutnya keliru: N1 berisi <strong>7</strong> data dan N2 berisi <strong>5</strong> data. Yang benar:
+      $1 - (5/7)^2 - (2/7)^2 = 0{,}408$, $1 - (1/5)^2 - (4/5)^2 = 0{,}320$, tertimbang <strong>0,371</strong>. Kesimpulannya tetap: B lebih baik dari A.</p>
+    </div>
+
+    <h3 id="kontinu">Atribut kontinu: coba semua titik potong</h3>
+    <p>Urutkan nilainya, lalu coba setiap titik tengah sebagai batas $v$ dan hitung Gini-nya. Cara efisien: urutkan sekali,
+    lalu geser dari kiri ke kanan sambil memperbarui hitungan kelas. Untuk penghasilan pada data wajib pajak:</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Penghasilan (urut)</th><td>60</td><td>70</td><td>75</td><td>85</td><td>90</td><td>95</td><td>100</td><td>120</td><td>125</td><td>220</td></tr></thead>
+        <tbody>
+          <tr><th>Cheat</th><td>No</td><td>No</td><td>No</td><td class="hl">Yes</td><td class="hl">Yes</td><td class="hl">Yes</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Batas $v$</th><td>55</td><td>65</td><td>72,5</td><td>80</td><td>87,5</td><td>92,5</td><td class="hl">97,5</td><td>110</td><td>122,5</td><td>172,5</td><td>230</td></tr></thead>
+        <tbody>
+          <tr><th>Gini</th><td>0,420</td><td>0,400</td><td>0,375</td><td>0,343</td><td>0,417</td><td>0,400</td><td class="hl">0,300</td><td>0,343</td><td>0,375</td><td>0,400</td><td>0,420</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Batas terbaik ≈ <strong>97</strong> (Gini 0,300): kiri berisi 3 Yes + 3 No (Gini 0,5), kanan 4 No (murni), jadi
+    $\tfrac{6}{10}(0{,}5) + \tfrac{4}{10}(0) = 0{,}300$. (Di pohon contoh, batas 80K muncul karena dihitung hanya pada cabang Single/Divorced.)</p>
+
+    <h3 id="gain">Information gain dan gain ratio</h3>
+    <div class="box box--rumus">
+      <div class="box__t">Dipakai di ID3 dan C4.5</div>
+      $$\text{Gain}_{\text{split}} = \text{Entropi}(p) - \sum_{i=1}^{k}\frac{n_i}{n}\,\text{Entropi}(i)
+        \qquad
+        \text{GainRatio} = \frac{\text{Gain}_{\text{split}}}{\text{SplitINFO}},\quad \text{SplitINFO} = -\sum_{i=1}^{k}\frac{n_i}{n}\log_2\frac{n_i}{n}$$
+    </div>
+    <p>Kelemahan information gain: ia <strong>menyukai pemisahan menjadi banyak kelompok kecil yang murni</strong>. Gain ratio
+    menghukumnya lewat SplitINFO (makin banyak pecahan kecil, makin besar SplitINFO). Contoh: 20 pelanggan (10 kelas C0, 10 kelas C1):</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Atribut kandidat</th><th>Anak (C0, C1)</th><th>Gini anak</th><th>Gain</th><th>SplitINFO</th><th>Gain ratio</th></tr></thead>
+        <tbody>
+          <tr><td>Punya mobil?</td><td>(6, 4), (4, 6)</td><td>0,480</td><td>0,029</td><td>1,000</td><td>0,029</td></tr>
+          <tr><td>Jenis mobil</td><td>(1, 3), (8, 0), (1, 7)</td><td>0,163</td><td>0,620</td><td>1,522</td><td class="hl">0,408</td></tr>
+          <tr><td>Nomor ID pelanggan</td><td>20 anak isi 1</td><td>0,000</td><td class="bad">1,000</td><td>4,322</td><td>0,231</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Gini dan gain sama-sama "memenangkan" <strong>nomor ID</strong> — padahal nomor ID tidak berguna menebak pelanggan baru.
+    Gain ratio memilih <strong>jenis mobil</strong>, yang masuk akal.</p>
+
+    <h3 id="error-vs-gini">Kenapa Gini/entropi lebih disukai daripada error?</h3>
+    <p>Induk berisi (C1 = 7, C2 = 3): Gini 0,420, error 0,300. Dipecah menjadi N1 (3, 0) dan N2 (4, 3):</p>
+    <ul>
+      <li>Gini anak $= \tfrac{3}{10}(0) + \tfrac{7}{10}(0{,}489) = 0{,}342$ → <strong>turun</strong> (pemisahan dianggap bermanfaat).</li>
+      <li>Error anak $= \tfrac{3}{10}(0) + \tfrac{7}{10}(\tfrac37) = 0{,}300$ → <strong>tidak berubah</strong>, padahal N1 sudah murni.</li>
+    </ul>
+    <p>Error kurang peka; Gini dan entropi menangkap perbaikan seperti ini.</p>
+
+    <h2 id="berhenti">3 · Kapan berhenti memecah?</h2>
+    <ul>
+      <li>Semua data di simpul sudah <strong>satu kelas</strong>.</li>
+      <li>Semua data di simpul punya <strong>nilai atribut yang sama</strong> (tidak bisa dipecah lagi).</li>
+      <li><strong>Berhenti lebih awal</strong> (<em>early termination</em>) — lihat pre-pruning di bawah.</li>
+    </ul>
+
+    <h2 id="overfitting">Masalah praktis: underfitting dan overfitting</h2>
+    <div class="vs">
+      <div><h4>Underfitting</h4><ul>
+        <li>Model <strong>terlalu sederhana</strong></li>
+        <li>Error di data latih <strong>dan</strong> data uji sama-sama besar</li>
+        <li>Seperti siswa yang belum belajar sama sekali</li></ul></div>
+      <div><h4>Overfitting</h4><ul>
+        <li>Pohon <strong>terlalu rumit</strong> dari yang perlu</li>
+        <li>Error latih terus turun, tetapi error uji <strong>naik</strong></li>
+        <li>Penyebab: <em>noise</em> (data salah label) atau <em>contoh terlalu sedikit</em> di suatu daerah</li>
+        <li>Seperti siswa yang menghafal kunci jawaban</li></ul></div>
+    </div>
+    <p>Akibatnya, error di data latih <strong>bukan lagi ukuran yang baik</strong> untuk kinerja di data baru. Perlu cara lain
+    memperkirakan <em>generalization error</em>:</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Pendekatan</th><th>Cara</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Optimistis</strong></td><td>Anggap error data baru = error latih: $e'(t) = e(t)$</td></tr>
+          <tr><td><strong>Pesimistis</strong></td><td>Tambah denda 0,5 per daun: $e'(T) = e(T) + N \times 0{,}5$ ($N$ = banyak daun)</td></tr>
+          <tr><td><strong>Reduced error pruning (REP)</strong></td><td>Pakai data <em>validasi</em> terpisah untuk memperkirakan error</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box--jawab">
+      <div class="box__t">Contoh pesimistis (slide 60)</div>
+      <p style="margin-bottom:0">Pohon dengan 30 daun salah menebak 10 dari 1.000 data latih. Error latih $= 10/1000 = 1\%$.
+      Error pesimistis $= (10 + 30 \times 0{,}5)/1000 = 25/1000 = 2{,}5\%$. Denda daun membuat pohon yang terlalu rumit terlihat lebih buruk.</p>
+    </div>
+    <div class="dl">
+      <div><b>Occam's razor</b><span>Jika dua model punya error generalisasi mirip, pilih yang <strong>lebih sederhana</strong>; model rumit lebih mungkin cocok secara kebetulan dengan kesalahan di data.</span></div>
+      <div><b>MDL</b><span><em>Minimum Description Length</em>: Biaya(Model, Data) = Biaya(Data | Model) + Biaya(Model), dalam jumlah bit. Cari model dengan biaya total terkecil — seimbang antara salah tebak dan kerumitan.</span></div>
+    </div>
+
+    <h3 id="pruning">Cara mengatasi overfitting: pemangkasan (pruning)</h3>
+    <div class="vs">
+      <div><h4>✂️ Pre-pruning (berhenti lebih awal)</h4><ul>
+        <li>Hentikan sebelum pohon tumbuh penuh</li>
+        <li>Berhenti bila jumlah data di simpul di bawah ambang</li>
+        <li>Berhenti bila sebaran kelas tidak bergantung pada atribut (misalnya uji $\chi^2$)</li>
+        <li>Berhenti bila pemecahan tidak memperbaiki Gini/gain</li>
+        <li>Contoh Python: <code>max_depth = 3</code></li></ul></div>
+      <div><h4>🌳 Post-pruning (tumbuh dulu, pangkas kemudian)</h4><ul>
+        <li>Tumbuhkan pohon penuh</li>
+        <li>Pangkas dari bawah ke atas</li>
+        <li>Jika error generalisasi membaik setelah dipangkas, ganti sub-pohon dengan <strong>daun</strong></li>
+        <li>Label daun = kelas mayoritas dalam sub-pohon itu</li></ul></div>
+    </div>
+    <div class="box box--jawab">
+      <div class="box__t">Contoh post-pruning (slide 65)</div>
+      <p>Sebelum dipecah: error latih 10/30 → pesimistis $(10 + 1 \times 0{,}5)/30 = 10{,}5/30$.<br>
+      Setelah dipecah menjadi 4 daun: error latih 9/30 → pesimistis $(9 + 4 \times 0{,}5)/30 = 11/30$.</p>
+      <p style="margin-bottom:0">Karena $11/30 &gt; 10{,}5/30$, pemecahan justru memperburuk perkiraan error → <strong>pangkas</strong> (jangan dipecah).</p>
+    </div>
+
+    <h2 id="missing">Data yang hilang (missing value)</h2>
+    <p>Nilai yang hilang memengaruhi tiga hal: cara menghitung impurity, cara membagi data ke anak, dan cara mengklasifikasi data uji.
+    Misalkan data ke-10 tidak punya nilai Refund (kelas Yes):</p>
+    <ol class="steps">
+      <li><strong>Hitung impurity dari data yang lengkap saja.</strong> Entropi induk (3 Yes, 7 No) = 0,8813.
+        Refund = Yes: (0 Yes, 3 No) → entropi 0; Refund = No: (2 Yes, 4 No) → entropi 0,9183.
+        Entropi anak $= 0{,}3(0) + 0{,}6(0{,}9183) = 0{,}551$.</li>
+      <li><strong>Kalikan gain dengan proporsi data lengkap</strong> (9 dari 10): Gain $= 0{,}9 \times (0{,}8813 - 0{,}551) = 0{,}2973$.</li>
+      <li><strong>Bagi data yang hilang ke semua anak dengan bobot</strong>: P(Refund = Yes) = 3/9, P(Refund = No) = 6/9,
+        jadi data itu masuk cabang kiri dengan bobot 3/9 dan cabang kanan dengan bobot 6/9.</li>
+      <li><strong>Saat menebak data uji yang atributnya hilang</strong>, telusuri semua cabang dengan peluangnya,
+        misalnya P(Married) = 3,67/6,67 dan P(Single, Divorced) = 3/6,67.</li>
+    </ol>
+    <div class="box box--koreksi">
+      <div class="box__t">Koreksi slide 68 (gain dengan missing value)</div>
+      <p style="margin-bottom:0">Slide menulis Gain $= 0{,}9 \times (0{,}8813 - 0{,}551) = 0{,}3303$. Angka 0,3303 adalah isi kurungnya saja;
+      setelah dikali 0,9 hasilnya <strong>0,2973</strong>.</p>
+    </div>
+
+    <h2 id="praktik">Catatan praktis</h2>
+    <ul>
+      <li><strong>C4.5</strong>: dibangun depth-first, mengurutkan atribut kontinu di tiap simpul, butuh seluruh data muat di memori → kurang cocok untuk data sangat besar.
+        Metode yang lebih skalabel: SLIQ, SPRINT, PUBLIC, RainForest, BOAT.</li>
+      <li><strong>Contoh Python (diabetes Pima)</strong>: 8 fitur (kehamilan, glukosa, tekanan darah, ketebalan kulit, insulin, BMI, pedigree, umur),
+        kedalaman maksimum 3 → akurasi <strong>77,06%</strong>. Lihat <a href="python.html">halaman Python</a>.</li>
+      <li>Selain akurasi, pertimbangkan <strong>biaya kesalahan klasifikasi</strong>: salah tebak "sehat" untuk pasien diabetes bisa jauh lebih mahal daripada sebaliknya.</li>
+    </ul>
+
+    <h2 id="ringkasan">Ringkasan</h2>
+    <div class="flow">
+      <span class="step">Data latih berlabel</span><span class="arr">→</span>
+      <span class="step">Pilih atribut dengan impurity anak terkecil</span><span class="arr">→</span>
+      <span class="step">Pecah, ulangi di tiap cabang</span><span class="arr">→</span>
+      <span class="step">Berhenti / pangkas</span><span class="arr">→</span>
+      <span class="step hi">Tebak data baru dari akar ke daun</span>
+    </div>
+    <div class="box box--awas">
+      <div class="box__t">Kesalahan yang sering terjadi</div>
+      <ul style="margin-bottom:0">
+        <li>Lupa <strong>menimbang</strong> Gini anak dengan $n_i/n$.</li>
+        <li>Memakai penyebut yang salah (jumlah data induk, bukan jumlah data di anak itu) — persis kekeliruan slide 38.</li>
+        <li>Memilih pemisah dengan Gini/entropi anak <strong>terbesar</strong> — yang benar terkecil (gain terbesar).</li>
+        <li>Mengira pohon yang sempurna di data latih pasti bagus — bisa saja overfitting.</li>
+      </ul>
+    </div>
+
+    <div class="cek">
+      <div class="cek__t">Cek pemahaman</div>
+      <p>Induk berisi 8 data (4 Ya, 4 Tidak). Atribut X memecah menjadi (3 Ya, 1 Tidak) dan (1 Ya, 3 Tidak).
+      Atribut Y memecah menjadi (4 Ya, 2 Tidak) dan (0 Ya, 2 Tidak). Atribut mana yang dipilih menurut Gini?</p>
+      <details class="solve">
+        <summary>Lihat jawaban</summary>
+        <div class="inner">
+          <p>X: tiap anak $1 - (3/4)^2 - (1/4)^2 = 0{,}375$ → tertimbang $0{,}375$.</p>
+          <p>Y: anak 1 $1 - (4/6)^2 - (2/6)^2 = 0{,}444$; anak 2 murni (0) → tertimbang $\tfrac68(0{,}444) + \tfrac28(0) = 0{,}333$.</p>
+          <p style="margin-bottom:0">Gini induk 0,5. Gain X = 0,125, gain Y = 0,167 → pilih <strong>Y</strong>.</p>
+        </div>
+      </details>
+    </div>
+
+    <nav class="pagenav" aria-label="Navigasi halaman">
+      <a href="klasifikasi.html"><span>Sebelumnya</span><b>← Klasifikasi &amp; prediksi</b></a>
+      <a class="next" href="ann.html"><span>Selanjutnya</span><b>Jaringan saraf tiruan →</b></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer__in">
+    <div><h4>Riset Operasi</h4><ul>
+      <li><a href="transportasi.html">Masalah transportasi</a></li>
+      <li><a href="heuristik.html">Heuristik &amp; local search</a></li>
+      <li><a href="metaheuristik.html">Simulated annealing &amp; GA</a></li>
+    </ul></div>
+    <div><h4>Analitika Data</h4><ul>
+      <li><a href="klasifikasi.html">Klasifikasi &amp; prediksi</a></li>
+      <li><a href="pohon.html">Pohon keputusan</a></li>
+      <li><a href="ann.html">Jaringan saraf tiruan</a></li>
+      <li><a href="klaster.html">Analisis klaster</a></li>
+      <li><a href="python.html">Analitika dengan Python</a></li>
+    </ul></div>
+    <div><h4>Belajar</h4><ul>
+      <li><a href="latihan.html">Latihan soal &amp; pembahasan</a></li>
+      <li><a href="rumus.html">Ringkasan kilat &amp; koreksi slide</a></li>
+      <li><a href="index.html">Beranda &amp; peta materi</a></li>
+    </ul></div>
+  </div>
+  <div class="footer__bot">
+    <span>Rangkuman UAS · Riset Operasi &amp; Analitika Data</span>
+    <span>Angka contoh dihitung ulang dengan Python</span>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" type="button" aria-label="Kembali ke atas">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous" referrerpolicy="no-referrer" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+<script src="assets/app.js?v=2"></script>
+</body>
+</html>

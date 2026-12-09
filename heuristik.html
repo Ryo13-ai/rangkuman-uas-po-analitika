@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heuristik — Nearest Neighbor dan Local Search</title>
+<meta name="claude:search" content="Mengapa perlu heuristik, optimum lokal dan global, heuristik konstruktif nearest neighbor, local search dengan operator swap, relokasi, 2-opt, 3-opt. Bagian dari situs rangkuman belajar UAS berbahasa Indonesia dengan penjelasan sederhana, analogi, contoh angka langkah demi langkah, dan latihan soal. Tampil sebagai artikel dengan daftar isi samping, kotak penjelasan berwarna, tabel, dan diagram.">
+<meta name="description" content="Mengapa perlu heuristik, optimum lokal dan global, heuristik konstruktif nearest neighbor, local search dengan operator swap, relokasi, 2-opt, 3-opt.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d4ed8'/><path d='M27 70L50 29L73 63Z' stroke='white' stroke-width='7' fill='none' stroke-linejoin='round'/><circle cx='27' cy='70' r='9' fill='white'/><circle cx='50' cy='29' r='9' fill='white'/><circle cx='73' cy='63' r='9' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body class="c-po">
+<a class="skip" href="#content">Lompat ke konten</a>
+<div class="readbar" id="readbar"></div>
+
+<header class="topbar">
+  <div class="topbar__in">
+    <a class="brand" href="index.html">
+      <span class="brand__mark">UAS</span>
+      <span>Rangkuman UAS <span class="brand__sub">· Riset Operasi &amp; Analitika Data</span></span>
+    </a>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <a href="index.html">Beranda</a>
+      <a href="transportasi.html">Transportasi</a>
+      <a href="heuristik.html" aria-current="page">Heuristik</a>
+      <a href="metaheuristik.html">Metaheuristik</a>
+      <a href="klasifikasi.html">Klasifikasi</a>
+      <a href="pohon.html">Pohon</a>
+      <a href="ann.html">ANN</a>
+      <a href="klaster.html">Klaster</a>
+      <a href="python.html">Python</a>
+      <a href="latihan.html">Latihan</a>
+      <a href="rumus.html">Ringkasan</a>
+      <button class="iconbtn" id="themeToggle" type="button" aria-label="Ganti tema"></button>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+  <details class="toc__wrap" open>
+    <summary>Daftar isi halaman</summary>
+    <aside class="toc">
+      <div class="toc__title">Di halaman ini</div>
+      <nav id="toc" aria-label="Daftar isi"></nav>
+    </aside>
+  </details>
+
+  <main class="content" id="content">
+    <div class="phero">
+      <div class="phero__eyebrow">Riset Operasi · Metode Heuristik</div>
+      <h1>Heuristik: jawaban "cukup bagus" dengan cepat</h1>
+      <p class="phero__lead">
+        Ada masalah yang <strong>terlalu besar untuk dicari jawaban terbaiknya</strong> — bahkan komputer
+        tercepat pun butuh ribuan tahun. Heuristik adalah akal sehat yang dibakukan: aturan sederhana
+        yang memberi jawaban <em>bagus</em> dalam hitungan detik, walau tidak dijamin <em>paling bagus</em>.
+      </p>
+      <div class="phero__meta">
+        <span class="chip"><strong>Konstruksi</strong>: Nearest Neighbor</span>
+        <span class="chip"><strong>Perbaikan</strong>: Local Search</span>
+        <span class="chip"><strong>4 operator</strong>: 2-opt, 3-opt, swap, relokasi</span>
+        <span class="chip">Studi kasus TSP 10 kota</span>
+      </div>
+    </div>
+
+    <h2 id="kenapa">Kenapa perlu heuristik?</h2>
+
+    <div class="q4">
+      <div><div class="q4__k" data-i="1">Apa itu?</div>
+        <p>Pendekatan pencarian solusi yang dirancang untuk menghasilkan <strong>solusi yang baik secara
+        cepat</strong>, meskipun tidak selalu optimal global. Bekerja dengan aturan yang logis atau intuitif,
+        tanpa memeriksa seluruh kemungkinan seperti metode eksak.</p></div>
+      <div><div class="q4__k" data-i="2">Untuk apa?</div>
+        <p>Masalah berukuran besar atau rumit: rute kurir dan penjual keliling (TSP), rute armada kendaraan (VRP),
+        penjadwalan mesin, penataan gudang — di mana jawaban "cukup bagus hari ini" lebih berguna daripada
+        "sempurna tahun depan".</p></div>
+      <div><div class="q4__k" data-i="3">Kenapa perlu?</div>
+        <p>Karena jumlah kemungkinan <strong>meledak</strong> (lihat tabel di bawah). Metode eksak harus
+        membuktikan tidak ada yang lebih baik, dan itu bisa memakan waktu yang tak masuk akal. Heuristik
+        menukar sedikit kualitas dengan penghematan waktu yang sangat besar.</p></div>
+      <div><div class="q4__k" data-i="4">Bagaimana caranya?</div>
+        <p>Dua keluarga: <strong>konstruksi</strong> (membangun solusi dari nol, sepotong demi sepotong) dan
+        <strong>perbaikan</strong> (mulai dari satu solusi, lalu diubah sedikit-sedikit selama makin baik).</p></div>
+    </div>
+
+    <h3 id="ledakan">Ledakan kombinatorial</h3>
+    <p>Pada TSP dengan $n$ kota dan titik awal tetap, banyaknya rute yang mungkin adalah $(n-1)!$.
+    Misalkan komputer sanggup memeriksa <strong>satu juta rute per detik</strong>:</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th class="num">Kota</th><th class="num">Banyak rute $(n-1)!$</th><th>Waktu memeriksa semuanya</th></tr></thead>
+        <tbody>
+          <tr><td class="num">5</td><td class="num">24</td><td>sekejap</td></tr>
+          <tr><td class="num">10</td><td class="num">362.880</td><td>± 0,4 detik</td></tr>
+          <tr><td class="num">15</td><td class="num">87.178.291.200</td><td>± 24 jam</td></tr>
+          <tr><td class="num">20</td><td class="num">$\approx 1{,}2 \times 10^{17}$</td><td class="bad">± 3.850 tahun</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="plain"><b>Pesannya:</b> menambah 10 kota saja mengubah "kurang dari sedetik" menjadi "ribuan
+    tahun". Itulah yang disebut <strong>masalah kombinatorial yang sulit</strong>. Di dunia nyata, kurir
+    melayani puluhan sampai ratusan titik per hari.</div>
+
+    <h2 id="optimum">Optimum lokal vs optimum global</h2>
+
+    <div class="analogi">
+      <b>Analogi mendaki bukit dalam kabut tebal.</b> Anda ingin mencapai titik tertinggi, tetapi hanya bisa
+      melihat tanah di sekitar kaki. Strategi wajar: selalu melangkah ke arah yang menanjak. Saat semua arah
+      menurun, Anda berhenti — dan merasa sudah di puncak. Padahal bisa jadi itu hanya <strong>bukit kecil
+      (optimum lokal)</strong>, sementara <strong>puncak tertinggi (optimum global)</strong> ada di balik lembah.
+    </div>
+
+    <div class="fig">
+      <svg viewBox="0 0 640 230" role="img" aria-label="Kurva dengan beberapa puncak: optimum lokal dan optimum global">
+        <path class="ln" d="M20 200 C 70 200, 90 120, 130 120 S 190 190, 230 170 S 300 40, 350 40 S 420 170, 460 150 S 530 95, 560 100 S 610 170, 625 180" stroke-width="2.4"/>
+        <circle class="nd-r" cx="130" cy="120" r="7"/><circle class="nd-g" cx="350" cy="40" r="7"/><circle class="nd-r" cx="560" cy="100" r="7"/>
+        <g class="tx" text-anchor="middle">
+          <text x="130" y="104">maksimum lokal</text><text x="350" y="24" font-weight="700">maksimum global</text><text x="560" y="84">maksimum lokal</text>
+        </g>
+        <circle class="nd-a" cx="470" cy="148" r="6"/>
+        <path class="ln" d="M478 140 L 548 108" stroke-dasharray="4 4"/>
+        <text class="tx-s" x="470" y="178" text-anchor="middle">mulai di sini → naik terus → berhenti di puncak kecil</text>
+      </svg>
+      <div class="fig__cap"><b>Masalah takcembung (nonconvex).</b> Fungsinya punya banyak puncak — slide memberi contoh
+        $f(x) = \sin x + \cos x$. Pendaki yang hanya melihat sekitar kaki akan berhenti di puncak terdekat.</div>
+    </div>
+
+    <p>Slide menyebut dua jenis masalah yang membuat metode biasa kewalahan:</p>
+    <ul>
+      <li><strong>Masalah optimisasi takcembung</strong> — banyak puncak/lembah, sehingga mudah terjebak.</li>
+      <li><strong>Masalah optimisasi kombinatorial yang sulit</strong> — misalnya <strong>TSP</strong>
+        (<em>Traveling Salesman Problem</em>, masalah penjual keliling) dan <strong>VRP</strong>
+        (<em>Vehicle Routing Problem</em>, masalah rute kendaraan).</li>
+    </ul>
+
+    <h2 id="kasus">Studi kasus: TSP 10 kota</h2>
+    <p>Seorang penjual berangkat dari kota 0, harus mengunjungi kota 1–9 tepat sekali, lalu pulang ke 0.
+    Jaraknya <strong>tidak simetris</strong> (misalnya $0 \to 1 = 9$ tetapi $1 \to 0 = 8$), seperti jalan satu arah.
+    Baris = kota asal, kolom = kota tujuan.</p>
+
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>dari \ ke</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr></thead>
+        <tbody>
+          <tr><th>0</th><td class="dim">0</td><td>9</td><td>14</td><td>10</td><td>20</td><td>11</td><td>15</td><td>17</td><td>8</td><td class="hl">3</td></tr>
+          <tr><th>1</th><td>8</td><td class="dim">0</td><td>17</td><td>4</td><td>13</td><td>8</td><td>5</td><td class="hl">1</td><td>5</td><td>14</td></tr>
+          <tr><th>2</th><td>8</td><td>17</td><td class="dim">0</td><td>16</td><td>10</td><td>14</td><td class="hl">3</td><td>8</td><td>4</td><td>5</td></tr>
+          <tr><th>3</th><td>9</td><td>19</td><td>1</td><td class="dim">0</td><td>8</td><td class="hl">4</td><td>19</td><td>6</td><td>14</td><td>12</td></tr>
+          <tr><th>4</th><td>10</td><td>5</td><td>19</td><td class="hl">10</td><td class="dim">0</td><td>15</td><td>12</td><td>19</td><td>17</td><td>7</td></tr>
+          <tr><th>5</th><td>16</td><td>19</td><td>1</td><td>17</td><td>2</td><td class="dim">0</td><td>2</td><td>3</td><td class="hl">18</td><td>10</td></tr>
+          <tr><th>6</th><td>13</td><td>17</td><td>3</td><td>18</td><td class="hl">8</td><td>18</td><td class="dim">0</td><td>4</td><td>17</td><td>5</td></tr>
+          <tr><th>7</th><td>8</td><td>6</td><td class="hl">4</td><td>16</td><td>11</td><td>6</td><td>17</td><td class="dim">0</td><td>4</td><td>11</td></tr>
+          <tr><th>8</th><td class="hl">17</td><td>15</td><td>20</td><td>2</td><td>2</td><td>7</td><td>12</td><td>8</td><td class="dim">0</td><td>17</td></tr>
+          <tr><th>9</th><td>17</td><td class="hl">2</td><td>6</td><td>8</td><td>20</td><td>10</td><td>6</td><td>15</td><td>4</td><td class="dim">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tx-s" style="font-size:.85rem;color:var(--ink-3)">Sel berwarna = jalur yang dipilih Nearest Neighbor (dibahas di bawah).</p>
+
+    <h2 id="kelas">Dua kelas metode heuristik</h2>
+    <div class="vs">
+      <div><h4>🧱 Heuristik konstruksi</h4><ul>
+        <li>Mulai dari <strong>keadaan kosong</strong> (belum ada solusi)</li>
+        <li>Tiap langkah menambah satu elemen berdasarkan kriteria: biaya terkecil, jarak terpendek, untung terbesar</li>
+        <li>Berhenti saat solusi lengkap dan layak</li>
+        <li>Contoh: <strong>Nearest Neighbor</strong>; metode least cost dan VAM di masalah transportasi juga berjiwa sama</li></ul></div>
+      <div><h4>🔧 Heuristik perbaikan</h4><ul>
+        <li>Mulai dari <strong>satu solusi layak</strong> (misalnya hasil konstruksi)</li>
+        <li>Bentuk solusi <em>tetangga</em> dengan perubahan kecil (<em>move</em>)</li>
+        <li>Kalau tetangga lebih baik, ganti; ulangi</li>
+        <li>Berhenti saat tak ada lagi tetangga yang lebih baik</li>
+        <li>Contoh: <strong>Local Search</strong></li></ul></div>
+    </div>
+
+    <h2 id="nn">Heuristik konstruksi: Nearest Neighbor</h2>
+    <p>Prinsipnya satu kalimat: <strong>"dari tempatmu sekarang, pergilah ke tempat terdekat yang belum
+    dikunjungi."</strong></p>
+    <ol class="steps">
+      <li><strong>Inisialisasi</strong> solusi dengan simpul awal (depot, kota 0).</li>
+      <li><strong>Tetapkan himpunan simpul yang belum dikunjungi.</strong></li>
+      <li><strong>Lihat simpul terakhir</strong> pada rute.</li>
+      <li><strong>Pilih simpul belum-dikunjungi yang jaraknya paling pendek</strong> dari simpul terakhir, tambahkan ke rute.
+        Ulangi langkah 3–4 sampai semua dikunjungi, lalu pulang ke simpul awal.</li>
+    </ol>
+
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Langkah</th><th>Dari</th><th>Pilihan terdekat yang belum dikunjungi</th><th>Jarak</th><th>Kumulatif</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>0</td><td>9</td><td>3</td><td>3</td></tr>
+          <tr><td>2</td><td>9</td><td>1</td><td>2</td><td>5</td></tr>
+          <tr><td>3</td><td>1</td><td>7</td><td>1</td><td>6</td></tr>
+          <tr><td>4</td><td>7</td><td>2 (seri dengan 8, sama-sama 4; ambil yang pertama)</td><td>4</td><td>10</td></tr>
+          <tr><td>5</td><td>2</td><td>6</td><td>3</td><td>13</td></tr>
+          <tr><td>6</td><td>6</td><td>4</td><td>8</td><td>21</td></tr>
+          <tr><td>7</td><td>4</td><td>3</td><td>10</td><td>31</td></tr>
+          <tr><td>8</td><td>3</td><td>5</td><td>4</td><td>35</td></tr>
+          <tr><td>9</td><td>5</td><td>8 (satu-satunya sisa)</td><td class="hl">18</td><td>53</td></tr>
+          <tr><td>10</td><td>8</td><td>pulang ke 0</td><td class="hl">17</td><td><b>70</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="seq"><b class="lab">Rute NN</b><span>0</span><span>9</span><span>1</span><span>7</span><span>2</span><span>6</span><span>4</span><span>3</span><span>5</span><span class="r">8</span><span>0</span><em>jarak total = 70</em></div>
+
+    <div class="box box--awas">
+      <div class="box__t">Penyakit si rakus: "untung di awal, buntung di akhir"</div>
+      <p style="margin-bottom:0">Lima langkah pertama sangat murah (3, 2, 1, 4, 3). Tetapi karena kota-kota yang dekat
+      sudah habis, dua langkah terakhir <strong>terpaksa</strong> mahal: $5 \to 8 = 18$ dan $8 \to 0 = 17$ —
+      <strong>separuh dari total 70</strong>. Inilah alasan solusi konstruksi perlu <em>diperbaiki</em>.</p>
+    </div>
+
+    <h2 id="local-search">Heuristik perbaikan: Local Search</h2>
+
+    <div class="analogi">
+      <b>Analogi merenovasi rumah.</b> Anda punya rumah yang sudah layak huni. Setiap akhir pekan Anda mencoba satu
+      perubahan kecil — menukar letak dua lemari, memindah satu meja. Kalau hasilnya lebih nyaman, dipertahankan;
+      kalau tidak, dikembalikan. Suatu saat tidak ada lagi perubahan kecil yang membuat lebih nyaman: renovasi selesai.
+    </div>
+
+    <p>Istilah yang perlu dikuasai:</p>
+    <div class="dl">
+      <div><b>Solusi saat ini</b><span>Rute yang sedang dipegang (awalnya, misalnya, hasil NN).</span></div>
+      <div><b>Move (pergerakan)</b><span>Satu perubahan kecil pada solusi, misalnya menukar dua kota.</span></div>
+      <div><b>Tetangga (neighbor)</b><span>Solusi baru hasil satu move.</span></div>
+      <div><b>Operator / struktur ketetanggaan</b><span>Aturan cara membuat tetangga: 2-opt, 3-opt, swap, relokasi.</span></div>
+      <div><b>Optimum lokal</b><span>Solusi yang tidak punya tetangga lebih baik (untuk operator itu).</span></div>
+    </div>
+
+    <ol class="steps">
+      <li><strong>Mulai dari suatu solusi awal.</strong></li>
+      <li><strong>Bangkitkan satu atau beberapa tetangga</strong> dengan operator tertentu.</li>
+      <li><strong>Pilih tetangga terbaik</strong> (atau yang pertama lebih baik — tergantung strategi).</li>
+      <li><strong>Jika lebih baik</strong>, jadikan solusi saat ini dan ulangi. <strong>Berhenti</strong> bila tidak ada tetangga yang memperbaiki.</li>
+    </ol>
+
+    <h3 id="operator">Empat operator untuk TSP</h3>
+    <p>Semua contoh memakai rute yang sama dari slide: <code>[0, 6, 3, 8, 5, 2, 1, 4, 7, 9, 0]</code>
+    (jarak 132). Indeks posisi dimulai dari 0.</p>
+
+    <h4>1 · Operator 2-opt</h4>
+    <p><strong>Putus dua busur yang tidak berdekatan, sambung ulang, dan balik arah segmen di antaranya.</strong>
+    Contoh: putus busur (3, 8) dan (1, 4); segmen [8, 5, 2, 1] dibalik menjadi [1, 2, 5, 8].</p>
+    <div class="seq"><b class="lab">Sebelum</b><span>0</span><span>6</span><span>3</span><em>✂</em><span class="r">8</span><span class="r">5</span><span class="r">2</span><span class="r">1</span><em>✂</em><span>4</span><span>7</span><span>9</span><span>0</span><em>jarak 132</em></div>
+    <div class="seq"><b class="lab">Sesudah</b><span>0</span><span>6</span><span>3</span><em>·</em><span class="g">1</span><span class="g">2</span><span class="g">5</span><span class="g">8</span><em>·</em><span>4</span><span>7</span><span>9</span><span>0</span><em>jarak 150</em></div>
+    <p>Pada contoh ini jaraknya justru <em>naik</em> (132 → 150), jadi dalam local search tetangga ini
+    <strong>ditolak</strong>. Contoh slide hanya memperlihatkan cara kerjanya.</p>
+    <div class="plain"><b>Kenapa harus dibalik?</b> Karena setelah dua busur diputus, satu-satunya cara menyambung
+    kembali menjadi satu putaran adalah membalik arah potongan tengahnya. Pada TSP <em>tidak simetris</em> seperti kasus
+    ini, membalik arah juga mengubah jarak semua busur di segmen itu.</div>
+
+    <h4>2 · Operator 3-opt</h4>
+    <p><strong>Putus tiga busur sekaligus</strong> sehingga rute terbagi menjadi 4 segmen. Ada <strong>tujuh cara</strong>
+    menyambung ulang (membalik dan/atau menukar posisi segmen 2 dan 3). Contoh slide: putus (6, 3), (5, 2), (1, 4) →
+    segmen [0, 6] · [3, 8, 5] · [2, 1] · [4, 7, 9, 0].</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Alternatif</th><th>Yang dilakukan pada segmen 2 dan 3</th><th>Rute baru</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Balik segmen 2</td><td><code>0 6 5 8 3 2 1 4 7 9 0</code></td></tr>
+          <tr><td>2</td><td>Balik segmen 3</td><td><code>0 6 3 8 5 1 2 4 7 9 0</code></td></tr>
+          <tr><td>3</td><td>Balik keduanya</td><td><code>0 6 5 8 3 1 2 4 7 9 0</code></td></tr>
+          <tr><td>4</td><td>Tukar posisi segmen 2 dan 3</td><td><code>0 6 2 1 3 8 5 4 7 9 0</code></td></tr>
+          <tr><td>5</td><td>Tukar, segmen 3 dibalik</td><td><code>0 6 1 2 3 8 5 4 7 9 0</code></td></tr>
+          <tr><td>6</td><td>Tukar, segmen 2 dibalik</td><td><code>0 6 2 1 5 8 3 4 7 9 0</code></td></tr>
+          <tr><td>7</td><td>Tukar, keduanya dibalik</td><td><code>0 6 1 2 5 8 3 4 7 9 0</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>3 · Operator pertukaran (swap)</h4>
+    <p><strong>Tukar posisi dua kota.</strong> Depot (kota 0) tidak ikut ditukar. Contoh: kota 8 (indeks 3) ditukar dengan kota 7 (indeks 8).</p>
+    <div class="seq"><b class="lab">Sesudah</b><span>0</span><span>6</span><span>3</span><span class="g">7</span><span>5</span><span>2</span><span>1</span><span>4</span><span class="g">8</span><span>9</span><span>0</span><em>jarak 132 → 127 (lebih baik)</em></div>
+
+    <h4>4 · Operator relokasi</h4>
+    <p><strong>Cabut satu kota dari posisinya, lalu sisipkan di posisi lain</strong>; kota-kota di antaranya bergeser. Depot tidak ikut.
+    Contoh: kota 3 (indeks 2) dipindah ke indeks 9.</p>
+    <div class="seq"><b class="lab">Sesudah</b><span>0</span><span>6</span><span>8</span><span>5</span><span>2</span><span>1</span><span>4</span><span>7</span><span>9</span><span class="g">3</span><span>0</span><em>jarak 132 → 117 (lebih baik)</em></div>
+
+    <h3 id="strategi">Strategi eksplorasi: perbaikan terbaik vs perbaikan pertama</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th></th><th>Perbaikan terbaik (best improvement)</th><th>Perbaikan pertama (first improvement)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Cara kerja</strong></td><td>Evaluasi <em>semua</em> tetangga dulu, lalu pilih yang terbaik</td><td>Evaluasi berurutan; begitu ketemu yang lebih baik, langsung pindah</td></tr>
+          <tr><td><strong>Kelebihan</strong></td><td>Setiap iterasi memberi perbaikan maksimum</td><td>Cepat, tidak perlu memeriksa semua tetangga</td></tr>
+          <tr><td><strong>Kelemahan</strong></td><td>Biaya komputasi tinggi</td><td>Hasil bergantung pada urutan evaluasi; lebih mudah berhenti di optimum lokal yang jelek</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="analogi"><b>Analogi belanja.</b> Best improvement = keliling semua toko di mal dulu, baru membeli yang paling
+    murah. First improvement = membeli di toko pertama yang lebih murah dari harga patokan.</div>
+
+    <h3 id="hasil-ls">Hasilnya pada TSP 10 kota (operator 2-opt, mulai dari NN = 70)</h3>
+    <p>Dengan 10 kota, operator 2-opt menghasilkan <strong>36 tetangga</strong> per iterasi (pasangan indeks dari (0, 2) sampai (7, 9)).</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Iterasi</th><th>Perbaikan terbaik</th><th>Perbaikan pertama</th></tr></thead>
+        <tbody>
+          <tr><td>awal</td><td>70</td><td>70</td></tr>
+          <tr><td>1</td><td>65</td><td>65</td></tr>
+          <tr><td>2</td><td class="hl">39</td><td>63</td></tr>
+          <tr><td>3</td><td>tak ada perbaikan → berhenti</td><td>60</td></tr>
+          <tr><td>4</td><td>—</td><td class="hl">51</td></tr>
+          <tr><td>5</td><td>—</td><td>tak ada perbaikan → berhenti</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="seq"><b class="lab">Best</b><span>0</span><span>9</span><span>1</span><span>7</span><span>8</span><span>4</span><span>3</span><span>5</span><span>6</span><span>2</span><span>0</span><em>= 39</em></div>
+    <div class="seq"><b class="lab">First</b><span>0</span><span>9</span><span>5</span><span>7</span><span>1</span><span>8</span><span>3</span><span>2</span><span>6</span><span>4</span><span>0</span><em>= 51</em></div>
+
+    <div class="box box--koreksi">
+      <div class="box__t">Koreksi slide: empat panjang rute lebih 1</div>
+      <p style="margin-bottom:0">Slide menulis 66, 40, 64, dan 61. Dihitung dari tabel jarak di slide, rute-rute itu
+      panjangnya <strong>65, 39, 63, dan 60</strong>. Keempatnya diakhiri busur $2 \to 0$ (di tabel $= 8$);
+      tampaknya program di slide memakai nilai 9. Rute yang tidak berakhir di $2 \to 0$ (misalnya hasil akhir 51)
+      cocok. Urutan kejadian dan kesimpulannya tidak berubah.</p>
+    </div>
+
+    <p><strong>Seberapa bagus?</strong> Dari ke-362.880 rute yang mungkin (dicek satu per satu dengan komputer),
+    rute terbaik sejati panjangnya <strong>37</strong>. Hasil best improvement (39) ada di <strong>peringkat 7</strong>;
+    hasil first improvement (51) di peringkat 424; NN (70) di peringkat 12.084. Rata-rata seluruh rute ≈ 103,9.</p>
+
+    <h3 id="kelemahan">Kelemahan local search</h3>
+    <p>Local search selalu berhenti di <strong>optimum lokal</strong>: begitu tak ada tetangga yang lebih baik, ia
+    tidak punya cara untuk "turun bukit dulu" demi mencari bukit yang lebih tinggi. Kedua strategi di atas berhenti
+    di tempat berbeda (39 dan 51), padahal titik awalnya sama — bukti bahwa hasilnya bergantung pada jalan yang diambil.
+    Kelemahan inilah yang diatasi oleh <a href="metaheuristik.html">metaheuristik</a>.</p>
+
+    <h2 id="ringkasan">Ringkasan</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Pertanyaan</th><th>Jawaban singkat</th></tr></thead>
+        <tbody>
+          <tr><td>Heuristik itu apa?</td><td>Aturan pencarian yang cepat dan masuk akal; hasil bagus, tidak dijamin optimal global</td></tr>
+          <tr><td>Kapan dipakai?</td><td>Masalah besar/rumit (TSP, VRP, penjadwalan) yang terlalu lama untuk metode eksak</td></tr>
+          <tr><td>Konstruksi vs perbaikan?</td><td>Konstruksi membangun dari nol (NN); perbaikan mengubah solusi yang ada (local search)</td></tr>
+          <tr><td>Operator TSP?</td><td>2-opt (putus 2, balik segmen), 3-opt (putus 3, 7 cara sambung), swap (tukar 2 kota), relokasi (pindah 1 kota)</td></tr>
+          <tr><td>Best vs first improvement?</td><td>Best: cek semua, ambil terbaik (mahal, tiap langkah maksimal). First: ambil yang pertama lebih baik (cepat, bergantung urutan)</td></tr>
+          <tr><td>Kelemahan utama?</td><td>Terjebak optimum lokal → perlu metaheuristik</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cek">
+      <div class="cek__t">Cek pemahaman</div>
+      <p>Rute saat ini <code>[0, 2, 5, 1, 4, 3, 0]</code>. Terapkan 2-opt yang memutus busur (2, 5) dan (4, 3). Rute barunya?</p>
+      <details class="solve">
+        <summary>Lihat jawaban</summary>
+        <div class="inner">
+          <p style="margin-bottom:0">Segmen di antara kedua busur yang diputus adalah [5, 1, 4]; dibalik menjadi [4, 1, 5].
+          Rute baru: <code>[0, 2, 4, 1, 5, 3, 0]</code>. Busur baru yang terbentuk: (2, 4) dan (5, 3).</p>
+        </div>
+      </details>
+    </div>
+
+    <nav class="pagenav" aria-label="Navigasi halaman">
+      <a href="transportasi.html"><span>Sebelumnya</span><b>← Masalah transportasi</b></a>
+      <a class="next" href="metaheuristik.html"><span>Selanjutnya</span><b>Metaheuristik →</b></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer__in">
+    <div><h4>Riset Operasi</h4><ul>
+      <li><a href="transportasi.html">Masalah transportasi</a></li>
+      <li><a href="heuristik.html">Heuristik &amp; local search</a></li>
+      <li><a href="metaheuristik.html">Simulated annealing &amp; GA</a></li>
+    </ul></div>
+    <div><h4>Analitika Data</h4><ul>
+      <li><a href="klasifikasi.html">Klasifikasi &amp; prediksi</a></li>
+      <li><a href="pohon.html">Pohon keputusan</a></li>
+      <li><a href="ann.html">Jaringan saraf tiruan</a></li>
+      <li><a href="klaster.html">Analisis klaster</a></li>
+      <li><a href="python.html">Analitika dengan Python</a></li>
+    </ul></div>
+    <div><h4>Belajar</h4><ul>
+      <li><a href="latihan.html">Latihan soal &amp; pembahasan</a></li>
+      <li><a href="rumus.html">Ringkasan kilat &amp; koreksi slide</a></li>
+      <li><a href="index.html">Beranda &amp; peta materi</a></li>
+    </ul></div>
+  </div>
+  <div class="footer__bot">
+    <span>Rangkuman UAS · Riset Operasi &amp; Analitika Data</span>
+    <span>Angka contoh dihitung ulang dengan Python</span>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" type="button" aria-label="Kembali ke atas">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous" referrerpolicy="no-referrer" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+<script src="assets/app.js?v=2"></script>
+</body>
+</html>

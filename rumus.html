@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ringkasan Kilat — Rumus, Langkah, dan Koreksi Slide</title>
+<meta name="claude:search" content="Satu halaman berisi semua rumus, langkah algoritma, tabel kapan memakai metode apa, dan daftar koreksi slide. Bagian dari situs rangkuman belajar UAS berbahasa Indonesia dengan penjelasan sederhana, analogi, contoh angka langkah demi langkah, dan latihan soal. Tampil sebagai artikel dengan daftar isi samping, kotak penjelasan berwarna, tabel, dan diagram.">
+<meta name="description" content="Satu halaman berisi semua rumus, langkah algoritma, tabel kapan memakai metode apa, dan daftar koreksi slide.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d4ed8'/><path d='M27 70L50 29L73 63Z' stroke='white' stroke-width='7' fill='none' stroke-linejoin='round'/><circle cx='27' cy='70' r='9' fill='white'/><circle cx='50' cy='29' r='9' fill='white'/><circle cx='73' cy='63' r='9' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#content">Lompat ke konten</a>
+<div class="readbar" id="readbar"></div>
+
+<header class="topbar">
+  <div class="topbar__in">
+    <a class="brand" href="index.html">
+      <span class="brand__mark">UAS</span>
+      <span>Rangkuman UAS <span class="brand__sub">· Riset Operasi &amp; Analitika Data</span></span>
+    </a>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <a href="index.html">Beranda</a>
+      <a href="transportasi.html">Transportasi</a>
+      <a href="heuristik.html">Heuristik</a>
+      <a href="metaheuristik.html">Metaheuristik</a>
+      <a href="klasifikasi.html">Klasifikasi</a>
+      <a href="pohon.html">Pohon</a>
+      <a href="ann.html">ANN</a>
+      <a href="klaster.html">Klaster</a>
+      <a href="python.html">Python</a>
+      <a href="latihan.html">Latihan</a>
+      <a href="rumus.html" aria-current="page">Ringkasan</a>
+      <button class="iconbtn" id="themeToggle" type="button" aria-label="Ganti tema"></button>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+  <details class="toc__wrap" open>
+    <summary>Daftar isi halaman</summary>
+    <aside class="toc">
+      <div class="toc__title">Di halaman ini</div>
+      <nav id="toc" aria-label="Daftar isi"></nav>
+    </aside>
+  </details>
+
+  <main class="content" id="content">
+    <div class="phero">
+      <div class="phero__eyebrow">Ringkasan kilat · dibaca H-1 ujian</div>
+      <h1>Semua rumus, langkah, dan koreksi slide dalam satu halaman</h1>
+      <p class="phero__lead">
+        Halaman ini untuk mengulang cepat. Kalau ada yang belum paham, klik tautan ke halaman materinya.
+        Di bagian akhir ada daftar <strong>kekeliruan di slide</strong> supaya kamu tidak bingung saat mencocokkan angka.
+      </p>
+      <div class="phero__meta">
+        <span class="chip">Riset Operasi</span>
+        <span class="chip">Analitika Data</span>
+        <span class="chip">Kapan pakai apa</span>
+        <span class="chip"><strong>8</strong> koreksi slide</span>
+      </div>
+    </div>
+
+    <h2 id="transportasi">Masalah transportasi</h2>
+    <div class="box box--rumus">
+      $$\min Z = \sum_i\sum_j c_{ij}x_{ij}\quad\text{s.t.}\quad \sum_j x_{ij} \le a_i,\ \ \sum_i x_{ij} \ge b_j,\ \ x_{ij} \ge 0$$
+      <p style="margin:.2rem 0 0">Seimbang bila $\sum a_i = \sum b_j$; jika tidak, tambah sumber/tujuan <strong>dummy</strong> berbiaya 0. Rute terlarang: biaya $M$ (sangat besar).
+      Sel basis harus $m + n - 1$ (kurang → degenerasi, isi ε).</p>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Solusi awal</th><th>Aturan</th></tr></thead>
+      <tbody>
+        <tr><td>North-West Corner</td><td>Isi dari pojok kiri atas sebanyak mungkin, geser kanan/bawah. Abaikan biaya.</td></tr>
+        <tr><td>Least cost</td><td>Isi sel biaya terkecil dulu.</td></tr>
+        <tr><td>VAM</td><td>Penalti = selisih dua biaya terkecil tiap baris/kolom; pilih penalti terbesar, isi sel termurahnya.</td></tr>
+        <tr><td>RAM</td><td>$\Delta_{ij} = c_{ij} - \bar u_i - \bar v_j$ ($\bar u_i$, $\bar v_j$ = biaya terbesar baris/kolom); isi $\Delta$ paling negatif.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box box--rumus">
+      <div class="box__t">Uji optimal metode u-v (MODI)</div>
+      $$\text{sel basis: } u_i + v_j = c_{ij}\ (u_1 = 0) \qquad \text{sel kosong: } \bar c_{ij} = c_{ij} - u_i - v_j \qquad Z_{\text{baru}} = Z_{\text{lama}} + \bar c\,\theta$$
+      <p style="margin:.2rem 0 0">Minimasi: optimal bila semua $\bar c \ge 0$; masuk = paling negatif. Maksimasi: optimal bila semua $\bar c \le 0$; masuk = paling positif.
+      $\theta$ = alokasi terkecil di sel bertanda (−) pada loop. $\bar c = 0$ → ada optimum alternatif.</p>
+    </div>
+    <p>Contoh slide: NWC 93 → least cost 79 → VAM/RAM 68 = optimum. <a href="transportasi.html">Materi lengkap →</a></p>
+
+    <h2 id="heuristik">Heuristik</h2>
+    <ul>
+      <li>TSP $n$ kota (awal tetap): $(n-1)!$ rute → 10 kota 362.880; 20 kota ≈ $1{,}2 \times 10^{17}$.</li>
+      <li><strong>Konstruksi</strong> (nearest neighbor: selalu ke kota terdekat yang belum dikunjungi) vs <strong>perbaikan</strong> (local search: ubah sedikit, terima bila lebih baik).</li>
+      <li>Operator: <strong>2-opt</strong> (balik satu segmen), <strong>3-opt</strong> (putus 3 sisi, 7 alternatif sambungan), <strong>swap</strong> (tukar 2 kota), <strong>relocation</strong> (pindah 1 kota).</li>
+      <li><strong>Best improvement</strong> (cek semua tetangga, ambil terbaik) vs <strong>first improvement</strong> (ambil yang pertama lebih baik).</li>
+      <li>Hasil slide: NN 70 → LS best 39, LS first 51; optimum 37.</li>
+    </ul>
+
+    <h2 id="metaheuristik">Metaheuristik</h2>
+    <div class="box box--rumus">
+      <div class="box__t">Simulated annealing</div>
+      $$P(\text{terima solusi lebih buruk}) = e^{-\Delta/T},\ \text{terima bila } r \le P \qquad T_{\text{baru}} = \alpha T$$
+      <p style="margin:.2rem 0 0">Parameter: $T_0$, $T_{\text{akhir}}$, iterasi per suhu, $\alpha$, operator tetangga. Slide: $T_0 = 10$, $\alpha = 0{,}9$ → 22 level × 10 = 220 iterasi → jarak 38.</p>
+    </div>
+    <div class="box box--rumus">
+      <div class="box__t">Algoritma genetika</div>
+      <p style="margin:0 0 .3rem">Populasi awal → dekoding → fitness → catat terbaik → seleksi → persilangan ($p_c$ 0,7–0,8) → mutasi ($p_m$ kecil) → ulangi.</p>
+      $$\text{fitness: } f(x)\ \text{(maks)},\ \ \frac{1}{f(x)}\ \text{(min)} \qquad \text{rolet: } p_i = \frac{g_i}{\sum g} \qquad \text{aritmatik: } c_1 = \alpha p_1 + (1-\alpha)p_2$$
+      <p style="margin:.2rem 0 0">Biner: satu/dua titik, seragam; bit flip. Permutasi: berbasis posisi, PMX; swap, insertion, inversion. Riil: aritmatik, blend, SBX; seragam, Gaussian, polinomial.</p>
+    </div>
+    <p>Taksonomi: SA = tunggal, probabilistik, perbaikan; GA = populasi (evolusi), probabilistik; ACO = populasi (kawanan), konstruksi. <a href="metaheuristik.html">Materi lengkap →</a></p>
+
+    <h2 id="klasifikasi">Klasifikasi</h2>
+    <div class="box box--rumus">
+      $$\text{logit: } z = b_0 + \sum b_ix_i,\ \ p = \frac{1}{1+e^{-z}},\ \ \text{OR} = e^{b} \qquad \text{Laplace: } p(c) = \frac{n+1}{n+m+2}$$
+      $$\text{Akurasi} = \frac{TP+TN}{N} \qquad \text{Presisi} = \frac{TP}{TP+FP} \qquad \text{Recall} = \frac{TP}{TP+FN}$$
+      <p style="margin:.2rem 0 0">FP = Type I error (alarm palsu); FN = Type II error (kecolongan). KNN: K tetangga terdekat, voting mayoritas, standarkan skala.
+      SVM: maksimumkan margin; tak terpisah → minimumkan loss (hinge).</p>
+    </div>
+
+    <h2 id="pohon">Pohon keputusan</h2>
+    <div class="box box--rumus">
+      $$\text{Gini} = 1 - \sum p_j^2 \qquad \text{Entropi} = -\sum p_j\log_2 p_j \qquad \text{Error} = 1 - \max p_j$$
+      $$M_{\text{split}} = \sum \frac{n_i}{n}M(i) \qquad \text{GainRatio} = \frac{\text{Gain}}{-\sum \frac{n_i}{n}\log_2\frac{n_i}{n}} \qquad e'(T) = \frac{e(T) + 0{,}5N}{\text{jumlah data}}$$
+      <p style="margin:.2rem 0 0">Pilih pemisah dengan impurity anak <strong>terkecil</strong> (gain terbesar). Maksimum 2 kelas: Gini 0,5, entropi 1, error 0,5.
+      Overfitting → pre-pruning (berhenti dini) atau post-pruning (pangkas bila error pesimistis membaik).</p>
+    </div>
+
+    <h2 id="ann">Jaringan saraf tiruan</h2>
+    <div class="box box--rumus">
+      $$y = f\Big(\sum w_ix_i + b\Big) \qquad \sigma(n) = \frac{1}{1+e^{-n}},\ \ \sigma' = \sigma(1-\sigma) \qquad E = \tfrac12\sum (t_k - y_k)^2$$
+      $$\delta_k = y_k(1-y_k)(t_k-y_k) \qquad \delta_j = y_j(1-y_j)\sum_k \delta_k w_{kj} \qquad \Delta w = \eta\,\delta\,y_{\text{masuk}}$$
+      <p style="margin:.2rem 0 0">Dendrit = input, soma = penjumlahan/aktivasi, akson = output, sinapsis = bobot. Satu neuron bisa AND/OR, tidak bisa XOR → perlu hidden layer.
+      Masalah: overtraining, minimum lokal, konvergensi.</p>
+    </div>
+
+    <h2 id="klaster">Analisis klaster</h2>
+    <div class="box box--rumus">
+      $$d_{\text{Euclid}} = \sqrt{\sum (x_i - y_i)^2} \qquad d_{\text{city}} = \sum |x_i - y_i| \qquad z = \frac{x - \bar x}{s} \qquad \text{SSE} = \sum\sum \lVert x - c \rVert^2$$
+      <p style="margin:.2rem 0 0">Linkage: single = terdekat, complete = terjauh, average = rata-rata, centroid = antarpusat, Ward = kenaikan SSE terkecil.
+      K-means: tentukan $k$ → sentroid awal → alokasi ke terdekat → hitung ulang sentroid → ulangi sampai tak ada yang pindah. K-means++: sentroid awal berpeluang ∝ $D(x)^2$.</p>
+    </div>
+
+    <h2 id="kapan">Kapan pakai metode apa?</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Situasi</th><th>Metode</th></tr></thead>
+      <tbody>
+        <tr><td>Kirim barang dari beberapa sumber ke beberapa tujuan dengan biaya minimum</td><td>Model transportasi (solusi awal → u-v)</td></tr>
+        <tr><td>Rute/penjadwalan kombinatorial yang terlalu besar untuk dicoba semua</td><td>Heuristik (NN, local search) → metaheuristik (SA, GA)</td></tr>
+        <tr><td>Ingin keluar dari optimum lokal dengan satu solusi</td><td>Simulated annealing</td></tr>
+        <tr><td>Ingin menjelajah dengan banyak solusi sekaligus</td><td>Algoritma genetika</td></tr>
+        <tr><td>Data berlabel, ingin peluang dan tafsiran koefisien</td><td>Regresi logistik</td></tr>
+        <tr><td>Data berlabel, ingin aturan yang mudah dijelaskan</td><td>Pohon keputusan</td></tr>
+        <tr><td>Data berlabel, pola nonlinear rumit</td><td>ANN</td></tr>
+        <tr><td>Data berlabel, sedikit, ingin cara paling sederhana</td><td>KNN</td></tr>
+        <tr><td>Data tanpa label, ingin menemukan kelompok</td><td>Klaster (hierarkis atau k-means)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="koreksi">Daftar koreksi slide</h2>
+    <p>Angka-angka berikut di slide tidak cocok dengan perhitungan ulang. Pakai versi yang benar saat belajar; di ujian, tulis langkahmu dengan jelas.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Materi</th><th>Di slide</th><th>Seharusnya</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Transportasi, NWC (slide 92)</td><td>$Z = 92$</td><td>$Z = \mathbf{93}$</td></tr>
+        <tr><td>2</td><td>Heuristik, panjang rute local search</td><td>66, 40, 64, 61</td><td><strong>65, 39, 63, 60</strong> (rute akhir 51 sudah benar)</td></tr>
+        <tr><td>3</td><td>Pohon, entropi (slide 43)</td><td>$-(5/6)\log_2(1/6)$</td><td>$-(5/6)\log_2(\mathbf{5/6})$; hasil 0,65 benar</td></tr>
+        <tr><td>4</td><td>Pohon, Gini atribut B (slide 38)</td><td>0,194; 0,528; 0,333</td><td><strong>0,408; 0,320; 0,371</strong></td></tr>
+        <tr><td>5</td><td>Pohon, gain dengan missing value (slide 68)</td><td>0,3303</td><td>$0{,}9 \times 0{,}3303 = \mathbf{0{,}2973}$</td></tr>
+        <tr><td>6</td><td>ANN, node 4 input (0,0) (slide 29)</td><td>memakai node 3 = 0,069</td><td>node 3 = <strong>0,0392</strong>; hasil 0,110227 benar</td></tr>
+        <tr><td>7</td><td>ANN, node 2 input (0,1) (slide 30)</td><td>0,153269</td><td>$\sigma(2) = \mathbf{0{,}880797}$; hasil 0,923992 benar</td></tr>
+        <tr><td>8</td><td>ANN, contoh pelatihan XOR</td><td>$\delta_4(0,0) = -0{,}152928$, dst.</td><td>Rumusnya memberi <strong>−0,1477</strong>; nilai $\delta$ di contoh itu tidak konsisten</td></tr>
+      </tbody>
+    </table></div>
+
+    <nav class="pagenav" aria-label="Navigasi halaman">
+      <a href="latihan.html"><span>Sebelumnya</span><b>← Latihan soal</b></a>
+      <a class="next" href="index.html"><span>Kembali</span><b>Beranda →</b></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer__in">
+    <div><h4>Riset Operasi</h4><ul>
+      <li><a href="transportasi.html">Masalah transportasi</a></li>
+      <li><a href="heuristik.html">Heuristik &amp; local search</a></li>
+      <li><a href="metaheuristik.html">Simulated annealing &amp; GA</a></li>
+    </ul></div>
+    <div><h4>Analitika Data</h4><ul>
+      <li><a href="klasifikasi.html">Klasifikasi &amp; prediksi</a></li>
+      <li><a href="pohon.html">Pohon keputusan</a></li>
+      <li><a href="ann.html">Jaringan saraf tiruan</a></li>
+      <li><a href="klaster.html">Analisis klaster</a></li>
+      <li><a href="python.html">Analitika dengan Python</a></li>
+    </ul></div>
+    <div><h4>Belajar</h4><ul>
+      <li><a href="latihan.html">Latihan soal &amp; pembahasan</a></li>
+      <li><a href="rumus.html">Ringkasan kilat &amp; koreksi slide</a></li>
+      <li><a href="index.html">Beranda &amp; peta materi</a></li>
+    </ul></div>
+  </div>
+  <div class="footer__bot">
+    <span>Rangkuman UAS · Riset Operasi &amp; Analitika Data</span>
+    <span>Angka contoh dihitung ulang dengan Python</span>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" type="button" aria-label="Kembali ke atas">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous" referrerpolicy="no-referrer" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+<script src="assets/app.js?v=2"></script>
+</body>
+</html>

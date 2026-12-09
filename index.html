@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rangkuman UAS · Riset Operasi & Analitika Data</title>
+<meta name="claude:search" content="Rangkuman materi UAS Riset Operasi (transportasi, heuristik, metaheuristik) dan Analitika Data (klasifikasi, pohon keputusan, ANN, klaster, Python) dengan bahasa sederhana dan latihan soal. Bagian dari situs rangkuman belajar UAS berbahasa Indonesia dengan penjelasan sederhana, analogi, contoh angka langkah demi langkah, dan latihan soal. Tampil sebagai artikel dengan daftar isi samping, kotak penjelasan berwarna, tabel, dan diagram.">
+<meta name="description" content="Rangkuman materi UAS Riset Operasi (transportasi, heuristik, metaheuristik) dan Analitika Data (klasifikasi, pohon keputusan, ANN, klaster, Python) dengan bahasa sederhana dan latihan soal.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d4ed8'/><path d='M27 70L50 29L73 63Z' stroke='white' stroke-width='7' fill='none' stroke-linejoin='round'/><circle cx='27' cy='70' r='9' fill='white'/><circle cx='50' cy='29' r='9' fill='white'/><circle cx='73' cy='63' r='9' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#content">Lompat ke konten</a>
+<div class="readbar" id="readbar"></div>
+
+<header class="topbar">
+  <div class="topbar__in">
+    <a class="brand" href="index.html">
+      <span class="brand__mark">UAS</span>
+      <span>Rangkuman UAS <span class="brand__sub">· Riset Operasi &amp; Analitika Data</span></span>
+    </a>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <a href="index.html" aria-current="page">Beranda</a>
+      <a href="transportasi.html">Transportasi</a>
+      <a href="heuristik.html">Heuristik</a>
+      <a href="metaheuristik.html">Metaheuristik</a>
+      <a href="klasifikasi.html">Klasifikasi</a>
+      <a href="pohon.html">Pohon</a>
+      <a href="ann.html">ANN</a>
+      <a href="klaster.html">Klaster</a>
+      <a href="python.html">Python</a>
+      <a href="latihan.html">Latihan</a>
+      <a href="rumus.html">Ringkasan</a>
+      <button class="iconbtn" id="themeToggle" type="button" aria-label="Ganti tema"></button>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+<section class="hero">
+  <div class="hero__in">
+    <span class="hero__pill">✓ Dari 6 PDF slide + 3 video kuliah</span>
+    <h1>Riset Operasi &amp; Analitika Data,<br><em>dijelaskan dengan bahasa sehari-hari.</em></h1>
+    <p class="hero__lead">
+      Setiap metode dijelaskan dengan pola yang sama: <strong>apa itu, untuk apa, kenapa perlu, dan bagaimana caranya</strong> —
+      lalu satu contoh angka yang dikerjakan langkah demi langkah. Cocok untuk belajar dari nol menjelang UAS.
+    </p>
+    <div class="hero__cta">
+      <a class="btn btn--primary" href="transportasi.html">Mulai dari transportasi →</a>
+      <a class="btn" href="latihan.html">Langsung latihan soal</a>
+      <a class="btn" href="rumus.html">Ringkasan kilat</a>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>8</b><span>halaman materi</span></div>
+    <div class="stat"><b>44</b><span>latihan + pembahasan</span></div>
+    <div class="stat"><b>8</b><span>koreksi angka slide</span></div>
+    <div class="stat"><b>3</b><span>video kuliah dirangkum</span></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head">
+    <div class="section__kicker">Gambaran besar</div>
+    <h2>Dua mata kuliah, dua pertanyaan</h2>
+    <p>Semua materi UAS sebenarnya menjawab salah satu dari dua pertanyaan ini.</p>
+  </div>
+  <div class="vs">
+    <div><h4>🧭 Riset Operasi: "keputusan apa yang terbaik?"</h4><ul>
+      <li>Masalahnya jelas, tujuannya angka (biaya minimum, jarak terpendek)</li>
+      <li>Kecil dan terstruktur → hitung pasti (model <strong>transportasi</strong>)</li>
+      <li>Terlalu besar untuk dicoba semua → <strong>heuristik</strong> (cepat, cukup bagus)</li>
+      <li>Ingin lebih dekat ke optimum → <strong>metaheuristik</strong> (SA, GA)</li></ul></div>
+    <div><h4>📊 Analitika Data: "apa yang bisa dipelajari dari data?"</h4><ul>
+      <li>Data <strong>berlabel</strong> → menebak kelas data baru (KNN, pohon keputusan, regresi logistik, SVM, ANN)</li>
+      <li>Data <strong>tanpa label</strong> → menemukan kelompok (analisis klaster)</li>
+      <li>Semuanya dipraktikkan dengan <strong>Python</strong></li></ul></div>
+  </div>
+  <div class="flow">
+    <span class="step">Ada data berlabel?</span><span class="arr">→ ya →</span>
+    <span class="step">Supervised: klasifikasi/prediksi</span><span class="arr">· tidak →</span>
+    <span class="step hi">Unsupervised: klaster</span>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head">
+    <div class="section__kicker">Peta materi</div>
+    <h2>Pelajari berurutan, atau lompat ke yang kamu butuhkan</h2>
+  </div>
+  <div class="courses">
+    <a class="course course--po" href="transportasi.html">
+      <div class="course__n">1</div>
+      <h3>Masalah transportasi</h3>
+      <p>Model, seimbang/tidak seimbang, dummy, lima metode solusi awal (NWC, least cost, VAM, RAM), degenerasi, uji optimal u-v, maksimasi.</p>
+      <div class="course__tags"><span>Riset Operasi</span><span>Kuliah 12</span><span>Tabel u-v</span></div>
+    </a>
+    <a class="course course--po" href="heuristik.html">
+      <div class="course__n">2</div>
+      <h3>Heuristik</h3>
+      <p>Kenapa tidak dicoba semua (ledakan kombinatorial), optimum lokal vs global, nearest neighbor, local search, operator 2-opt/3-opt/swap/relocation.</p>
+      <div class="course__tags"><span>Riset Operasi</span><span>TSP 10 kota</span><span>Best vs first</span></div>
+    </a>
+    <a class="course course--po" href="metaheuristik.html">
+      <div class="course__n">3</div>
+      <h3>Metaheuristik</h3>
+      <p>Klasifikasi dan taksonomi, simulated annealing, algoritma genetika (representasi, fitness, seleksi, persilangan, mutasi), perbandingan dengan optimum.</p>
+      <div class="course__tags"><span>Riset Operasi</span><span>SA</span><span>GA</span></div>
+    </a>
+    <a class="course course--ad" href="klasifikasi.html">
+      <div class="course__n">4</div>
+      <h3>Klasifikasi &amp; prediksi</h3>
+      <p>Supervised learning, training vs test, KNN, regresi logistik (contoh penerimaan mahasiswa), SVM, confusion matrix, Type I/II error.</p>
+      <div class="course__tags"><span>Analitika Data</span><span>Minggu 10</span><span>Akurasi 80%</span></div>
+    </a>
+    <a class="course course--ad" href="pohon.html">
+      <div class="course__n">5</div>
+      <h3>Pohon keputusan</h3>
+      <p>Hunt's algorithm, Gini/entropi/error, information gain dan gain ratio, atribut kontinu, overfitting, error pesimistis, pruning, missing value.</p>
+      <div class="course__tags"><span>Analitika Data</span><span>Minggu 10</span><span>Gini</span></div>
+    </a>
+    <a class="course course--ad" href="ann.html">
+      <div class="course__n">6</div>
+      <h3>Jaringan saraf tiruan</h3>
+      <p>Neuron biologis vs tiruan, fungsi aktivasi, topologi, AND vs XOR, forward propagation, backpropagation, masalah pelatihan dan desain.</p>
+      <div class="course__tags"><span>Analitika Data</span><span>Minggu 11</span><span>Video ANN</span></div>
+    </a>
+    <a class="course course--ad" href="klaster.html">
+      <div class="course__n">7</div>
+      <h3>Analisis klaster</h3>
+      <p>Metodologi 10 langkah, standardisasi, ukuran jarak, linkage dan dendrogram, Ward, k-means, k-means++, jumlah klaster, validasi dan profiling.</p>
+      <div class="course__tags"><span>Analitika Data</span><span>Video klaster 1 &amp; 2</span><span>K-means</span></div>
+    </a>
+    <a class="course course--ad" href="python.html">
+      <div class="course__n">8</div>
+      <h3>Analitika dengan Python</h3>
+      <p>Tiga kasus slide: regresi logistik (penerimaan), pohon keputusan (diabetes), k-means (segmentasi bank) — alur kerja dan cara membaca output.</p>
+      <div class="course__tags"><span>Analitika Data</span><span>Minggu 12</span><span>scikit-learn</span></div>
+    </a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head">
+    <div class="section__kicker">Cara belajar</div>
+    <h2>Tiga langkah yang disarankan</h2>
+  </div>
+  <div class="grid grid--3">
+    <div class="card"><h3>1 · Pahami idenya</h3><p>Baca empat kotak di awal tiap topik (apa itu, untuk apa, kenapa perlu, bagaimana) dan analoginya. Jangan lompat ke rumus sebelum paham "kenapa".</p></div>
+    <div class="card"><h3>2 · Ikuti satu contoh</h3><p>Kerjakan ulang contoh angka di kertas sambil membaca. Kotak <em>Koreksi</em> menandai angka slide yang keliru supaya tidak bingung.</p></div>
+    <div class="card"><h3>3 · Uji diri</h3><p>Jawab "Cek pemahaman" di akhir halaman, lalu <a href="latihan.html">44 latihan soal</a>. H-1, baca <a href="rumus.html">ringkasan kilat</a>.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head">
+    <div class="section__kicker">Sumber</div>
+    <h2>Dari mana isi situs ini</h2>
+  </div>
+  <ul>
+    <li>Riset Operasi: slide <em>Heuristik dan Metaheuristik 2025</em> dan <em>TI2001 Kuliah 12 Masalah Transportasi</em>.</li>
+    <li>Analitika Data (TI4141): slide Minggu 10 (supervised learning; decision tree), Minggu 11 (neural network), Minggu 12 (analitika data dengan Python).</li>
+    <li>Video kuliah: Klaster bagian 1 dan 2, serta ANN bagian 1 (dirangkum dari transkrip).</li>
+    <li>Semua contoh angka dihitung ulang dengan Python; contoh tambahan yang bukan dari slide diberi keterangan.</li>
+  </ul>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="footer__in">
+    <div><h4>Riset Operasi</h4><ul>
+      <li><a href="transportasi.html">Masalah transportasi</a></li>
+      <li><a href="heuristik.html">Heuristik &amp; local search</a></li>
+      <li><a href="metaheuristik.html">Simulated annealing &amp; GA</a></li>
+    </ul></div>
+    <div><h4>Analitika Data</h4><ul>
+      <li><a href="klasifikasi.html">Klasifikasi &amp; prediksi</a></li>
+      <li><a href="pohon.html">Pohon keputusan</a></li>
+      <li><a href="ann.html">Jaringan saraf tiruan</a></li>
+      <li><a href="klaster.html">Analisis klaster</a></li>
+      <li><a href="python.html">Analitika dengan Python</a></li>
+    </ul></div>
+    <div><h4>Belajar</h4><ul>
+      <li><a href="latihan.html">Latihan soal &amp; pembahasan</a></li>
+      <li><a href="rumus.html">Ringkasan kilat &amp; koreksi slide</a></li>
+      <li><a href="index.html">Beranda &amp; peta materi</a></li>
+    </ul></div>
+  </div>
+  <div class="footer__bot">
+    <span>Rangkuman UAS · Riset Operasi &amp; Analitika Data</span>
+    <span>Angka contoh dihitung ulang dengan Python</span>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" type="button" aria-label="Kembali ke atas">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous" referrerpolicy="no-referrer" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+<script src="assets/app.js?v=2"></script>
+</body>
+</html>
